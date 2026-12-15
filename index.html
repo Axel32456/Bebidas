@@ -32,18 +32,34 @@
         main { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 3rem; }
         section { padding-top: 2.5rem; }
         h2 { font-family: Impact, "Arial Black", sans-serif; font-weight: normal; font-size: 2rem; letter-spacing: .03em; margin: 0 0 1.25rem; }
-        h3.grupo { margin: 2rem 0 .75rem; color: var(--acento2); font-size: 1.15rem; }
 
         .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
         .card { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
-        .card .emoji { font-size: 2.4rem; }
+        .foto { width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #fff; border: 1px dashed var(--borde); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .card h3 { margin: 0; font-size: 1.05rem; }
         .card .detalle { margin: 0; color: var(--suave); font-size: .9rem; flex: 1; }
         .precio { font-size: 1.4rem; font-weight: bold; color: var(--acento2); }
         .card button, .btn { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
         .card button:hover, .btn:hover { filter: brightness(1.1); }
-        .combo { border-color: var(--acento); }
-        .combo ul { margin: 0; padding-left: 1.1rem; color: var(--suave); font-size: .9rem; }
+
+        /* Slider de combos */
+        .slider { position: relative; overflow: hidden; background: var(--superficie); border: 1px solid var(--acento); border-radius: 14px; }
+        .slider-track { display: flex; transition: transform .5s ease; }
+        .slide { flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: center; padding: 1.5rem 4rem 3rem; }
+        .slide .foto { aspect-ratio: 16 / 10; }
+        .slide-info { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+        .slide-grupo { margin: 0; color: var(--acento2); font-size: .95rem; }
+        .slide-info h3 { margin: 0; font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.2; }
+        .slide-info .detalle { margin: 0; color: var(--suave); }
+        .slide-info .precio { font-size: 2rem; }
+        .flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--borde); background: rgba(20,16,31,.85); color: var(--texto); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+        .flecha:hover { border-color: var(--acento); }
+        .flecha.prev { left: .6rem; }
+        .flecha.next { right: .6rem; }
+        .dots { position: absolute; bottom: .8rem; left: 0; right: 0; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; padding: 0 1rem; }
+        .dots button { width: .8rem; height: .8rem; padding: 0; border-radius: 50%; border: 1px solid var(--suave); background: transparent; cursor: pointer; }
+        .dots button[aria-current="true"] { background: var(--acento); border-color: var(--acento); }
 
         #carrito { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 1.25rem; margin-top: 2.5rem; }
         #carritoLista { list-style: none; margin: 0 0 1rem; padding: 0; }
@@ -63,13 +79,28 @@
         .close { position: absolute; top: .5rem; right: .9rem; font-size: 1.6rem; cursor: pointer; background: none; border: 0; color: var(--texto); }
 
         footer { text-align: center; padding: 2rem 1rem; color: var(--suave); border-top: 1px solid var(--borde); }
-        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        @media (max-width: 640px) {
+            .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; padding: 1rem 2.6rem 2.6rem; }
+            .slide .foto { aspect-ratio: 4 / 5; }
+            .slide-info h3 { font-size: 1rem; }
+            .slide-info .detalle { font-size: .8rem; }
+            .slide-info .precio { font-size: 1.3rem; }
+            .slide-info .btn { padding: .5rem .7rem; font-size: .85rem; }
+            .flecha { top: 50%; width: 2rem; height: 2rem; font-size: 1.3rem; }
+            .flecha.prev { left: .25rem; }
+            .flecha.next { right: .25rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .slider-track { transition: none; }
+        }
     </style>
 </head>
 
 <body>
     <header>
-        <h1>FACTIBLE</h1>
+        <h1>DRINK TIME</h1>
         <p>Bebidas, combos y energizantes para tu juntada.</p>
     </header>
 
@@ -100,7 +131,12 @@
 
         <section id="combos">
             <h2>Combos</h2>
-            <div id="contenedorCombos"></div>
+            <div class="slider" id="slider" role="group" aria-roledescription="carrusel" aria-label="Combos">
+                <div class="slider-track" id="sliderTrack"></div>
+                <button type="button" class="flecha prev" id="sliderPrev" aria-label="Combo anterior">&#8249;</button>
+                <button type="button" class="flecha next" id="sliderNext" aria-label="Combo siguiente">&#8250;</button>
+                <div class="dots" id="sliderDots"></div>
+            </div>
         </section>
 
         <div id="carrito">
@@ -146,47 +182,60 @@
     </div>
 
     <script>
+        // Para cambiar una foto: poné el nombre del archivo en 'imagen' (ej: 'coca.png'), en la misma carpeta que index.html
         const productos = [
-            { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', precio: 17300 },
-            { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', precio: 5600 },
-            { emoji: '🥤', nombre: 'Sprite', detalle: '2,25 L', precio: 5600 },
-            { emoji: '🍺', nombre: 'Brahma', detalle: 'Pack x4 latas de 710 cc', precio: 13200 },
-            { emoji: '🥂', nombre: 'Federico de Alvear Extra Dulce', detalle: '750 cc', precio: 5300 },
-            { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', precio: 3400 },
-            { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', precio: 3400 },
-            { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800 },
-            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800 },
-            { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400 },
-            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500 }
+            { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', precio: 17300, imagen: 'branca.png' },
+            { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', precio: 5600, imagen: 'coca.png' },
+            { emoji: '🥤', nombre: 'Sprite', detalle: '2,25 L', precio: 5600, imagen: 'sprite.png' },
+            { emoji: '🍺', nombre: 'Brahma', detalle: 'Pack x4 latas de 710 cc', precio: 13200, imagen: 'Brahma.png' },
+            { emoji: '🥂', nombre: 'Federico de Alvear Extra Dulce', detalle: '750 cc', precio: 5300, imagen: 'federico.png' },
+            { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', precio: 3400, imagen: 'smirnoff.png' },
+            { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', precio: 3400, imagen: 'monster.png' },
+            { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800, imagen: 'speed.png' },
+            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, imagen: 'speed.png' },
+            { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400, imagen: 'baggio.png' },
+            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' },
+            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' }
         ];
 
         const combos = [
             { grupo: '🍇 Combos Sky Berry', items: [
-                { nombre: 'Sky Berry + Baggio multifruta', detalle: 'Baggio 1 L', precio: 15900 },
-                { nombre: 'Sky Berry + Speed XL', detalle: 'Speed XL 473 cc', precio: 16300 },
-                { nombre: 'Sky Berry + Monster', detalle: 'Monster 473 cc', precio: 16900 },
-                { nombre: 'Sky Berry + Sprite', detalle: 'Sprite 2,25 L', precio: 19100 },
-                { nombre: 'Sky Berry + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 15300 }
+                { nombre: 'Sky Berry + Baggio multifruta', detalle: 'Baggio 1 L', precio: 15900, imagen: 'Sky Berry + Baggio multifruta.png' },
+                { nombre: 'Sky Berry + Speed XL', detalle: 'Speed XL 473 cc', precio: 16300, imagen: 'Sky Berry + Speed XL.png' },
+                { nombre: 'Sky Berry + Monster', detalle: 'Monster 473 cc', precio: 16900, imagen: 'Sky Berry + Monster.png' },
+                { nombre: 'Sky Berry + Sprite', detalle: 'Sprite 2,25 L', precio: 19100, imagen: 'Sky Berry + Sprite.png' },
+                { nombre: 'Sky Berry + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 15300, imagen: '' }
             ]},
             { grupo: '🥃 Combos Fernet', items: [
-                { nombre: 'Fernet Branca + Coca-Cola', detalle: 'Fernet 450 cc + Coca-Cola 2,25 L', precio: 22900 }
+                { nombre: 'Fernet Branca + Coca-Cola', detalle: 'Fernet 450 cc + Coca-Cola 2,25 L', precio: 22900, imagen: 'Fernet Branca + Coca-Cola.png' }
             ]},
             { grupo: '🥂 Combos Federico de Alvear', items: [
-                { nombre: 'Federico de Alvear + Speed XL', detalle: 'Speed XL 473 cc', precio: 8100 },
-                { nombre: 'Federico de Alvear + Monster', detalle: 'Monster 473 cc', precio: 8700 },
-                { nombre: 'Federico de Alvear + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 7100 }
+                { nombre: 'Federico de Alvear + Speed XL', detalle: 'Speed XL 473 cc', precio: 8100, imagen: '' },
+                { nombre: 'Federico de Alvear + Monster', detalle: 'Monster 473 cc', precio: 8700, imagen: '' },
+                { nombre: 'Federico de Alvear + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 7100, imagen: '' }
             ]}
         ];
 
         const carrito = [];
         const fmt = n => '$' + n.toLocaleString('es-AR');
 
-        function crearCard(p, esCombo) {
-            const card = document.createElement('div');
-            card.className = 'card' + (esCombo ? ' combo' : '');
-            if (p.emoji) {
-                const e = document.createElement('div'); e.className = 'emoji'; e.textContent = p.emoji; card.appendChild(e);
+        function crearFoto(p) {
+            const foto = document.createElement('div'); foto.className = 'foto';
+            const ponerEmoji = () => { foto.textContent = p.emoji || '🍹'; };
+            if (p.imagen) {
+                const img = document.createElement('img'); img.src = p.imagen; img.alt = p.nombre;
+                img.addEventListener('error', () => { img.remove(); ponerEmoji(); });
+                foto.appendChild(img);
+            } else {
+                ponerEmoji();
             }
+            return foto;
+        }
+
+        function crearCard(p) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.appendChild(crearFoto(p));
             const h = document.createElement('h3'); h.textContent = p.nombre; card.appendChild(h);
             const d = document.createElement('p'); d.className = 'detalle'; d.textContent = p.detalle; card.appendChild(d);
             const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = fmt(p.precio); card.appendChild(pr);
@@ -197,16 +246,94 @@
         }
 
         const grilla = document.getElementById('grillaProductos');
-        productos.forEach(p => grilla.appendChild(crearCard(p, false)));
+        productos.forEach(p => grilla.appendChild(crearCard(p)));
 
-        const contCombos = document.getElementById('contenedorCombos');
+        // ---- Slider de combos ----
+        const slides = [];
         combos.forEach(g => {
-            const t = document.createElement('h3'); t.className = 'grupo'; t.textContent = g.grupo; contCombos.appendChild(t);
-            const gr = document.createElement('div'); gr.className = 'grilla';
-            g.items.forEach(i => gr.appendChild(crearCard(i, true)));
-            contCombos.appendChild(gr);
+            const partes = g.grupo.split(' ');
+            const emoji = partes.shift();
+            const nombreGrupo = partes.join(' ');
+            g.items.forEach(i => slides.push({ ...i, emoji, grupo: nombreGrupo }));
         });
 
+        const track = document.getElementById('sliderTrack');
+        const dotsBox = document.getElementById('sliderDots');
+        const slider = document.getElementById('slider');
+        const elementosSlide = [];
+        const puntos = [];
+        let actual = 0;
+        let timer = null;
+
+        function crearSlide(p, i) {
+            const s = document.createElement('div');
+            s.className = 'slide';
+            s.setAttribute('role', 'group');
+            s.setAttribute('aria-roledescription', 'diapositiva');
+            s.setAttribute('aria-label', (i + 1) + ' de ' + slides.length);
+            s.appendChild(crearFoto(p));
+            const info = document.createElement('div'); info.className = 'slide-info';
+            const g = document.createElement('p'); g.className = 'slide-grupo'; g.textContent = p.emoji + ' ' + p.grupo; info.appendChild(g);
+            const h = document.createElement('h3'); h.textContent = p.nombre; info.appendChild(h);
+            const d = document.createElement('p'); d.className = 'detalle'; d.textContent = p.detalle; info.appendChild(d);
+            const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = fmt(p.precio); info.appendChild(pr);
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Agregar al carrito';
+            b.addEventListener('click', () => agregarAlCarrito(p.nombre, p.precio));
+            info.appendChild(b);
+            s.appendChild(info);
+            return s;
+        }
+
+        slides.forEach((p, i) => {
+            const s = crearSlide(p, i);
+            track.appendChild(s);
+            elementosSlide.push(s);
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', 'Ir al combo ' + (i + 1) + ': ' + p.nombre);
+            dot.addEventListener('click', () => { irA(i); reiniciarAuto(); });
+            dotsBox.appendChild(dot);
+            puntos.push(dot);
+        });
+
+        function irA(i) {
+            actual = (i + slides.length) % slides.length;
+            track.style.transform = 'translateX(-' + (actual * 100) + '%)';
+            elementosSlide.forEach((s, idx) => { s.inert = idx !== actual; });
+            puntos.forEach((d, idx) => d.setAttribute('aria-current', idx === actual ? 'true' : 'false'));
+        }
+
+        document.getElementById('sliderPrev').addEventListener('click', () => { irA(actual - 1); reiniciarAuto(); });
+        document.getElementById('sliderNext').addEventListener('click', () => { irA(actual + 1); reiniciarAuto(); });
+
+        const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function iniciarAuto() {
+            if (sinMovimiento || timer) return;
+            timer = setInterval(() => irA(actual + 1), 4500);
+        }
+        function pararAuto() { clearInterval(timer); timer = null; }
+        function reiniciarAuto() { pararAuto(); iniciarAuto(); }
+
+        slider.addEventListener('mouseenter', pararAuto);
+        slider.addEventListener('mouseleave', iniciarAuto);
+        slider.addEventListener('focusin', pararAuto);
+        slider.addEventListener('focusout', iniciarAuto);
+
+        let inicioX = null;
+        slider.addEventListener('touchstart', e => { inicioX = e.touches[0].clientX; pararAuto(); }, { passive: true });
+        slider.addEventListener('touchend', e => {
+            if (inicioX !== null) {
+                const dx = e.changedTouches[0].clientX - inicioX;
+                if (Math.abs(dx) > 50) irA(actual + (dx < 0 ? 1 : -1));
+            }
+            inicioX = null;
+            iniciarAuto();
+        });
+
+        irA(0);
+        iniciarAuto();
+
+        // ---- Carrito ----
         function agregarAlCarrito(nombre, precio) {
             carrito.push({ nombre, precio });
             renderCarrito();
@@ -244,6 +371,7 @@
             renderCarrito();
         });
 
+        // ---- Cuenta y registro ----
         const loginBtn = document.getElementById('loginBtn');
         const loginForm = document.getElementById('loginForm');
         const registroModal = document.getElementById('registroModal');
