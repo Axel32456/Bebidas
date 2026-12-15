@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factible Bebidas</title>
+    <style>
+        :root {
+            --fondo: #14101f;
+            --superficie: #1f1830;
+            --borde: #3a2f55;
+            --texto: #f3eefc;
+            --suave: #b4a8d1;
+            --acento: #ff4f8b;
+            --acento2: #ffd23f;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; font-family: "Trebuchet MS", "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); line-height: 1.5; }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 3px solid var(--acento2); outline-offset: 2px; }
+
+        header { padding: 2.5rem 1.25rem 1.5rem; text-align: center; }
+        header h1 { margin: 0; font-family: Impact, "Arial Black", sans-serif; font-size: clamp(2.6rem, 9vw, 5rem); letter-spacing: .04em; color: var(--acento); text-shadow: 3px 3px 0 var(--acento2); }
+        header p { margin: .5rem 0 0; color: var(--suave); }
+
+        nav { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; padding: .75rem; background: rgba(20,16,31,.95); border-bottom: 1px solid var(--borde); }
+        nav a, nav button { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+        nav a:hover, nav button:hover { border-color: var(--acento); }
+        #contadorCarrito { background: var(--acento); color: #fff; border-radius: 999px; min-width: 1.4rem; padding: 0 .4rem; text-align: center; font-size: .85rem; }
+
+        main { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+        section { padding-top: 2.5rem; }
+        h2 { font-family: Impact, "Arial Black", sans-serif; font-weight: normal; font-size: 2rem; letter-spacing: .03em; margin: 0 0 1.25rem; }
+        h3.grupo { margin: 2rem 0 .75rem; color: var(--acento2); font-size: 1.15rem; }
+
+        .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+        .card { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
+        .card .emoji { font-size: 2.4rem; }
+        .card h3 { margin: 0; font-size: 1.05rem; }
+        .card .detalle { margin: 0; color: var(--suave); font-size: .9rem; flex: 1; }
+        .precio { font-size: 1.4rem; font-weight: bold; color: var(--acento2); }
+        .card button, .btn { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+        .card button:hover, .btn:hover { filter: brightness(1.1); }
+        .combo { border-color: var(--acento); }
+        .combo ul { margin: 0; padding-left: 1.1rem; color: var(--suave); font-size: .9rem; }
+
+        #carrito { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 1.25rem; margin-top: 2.5rem; }
+        #carritoLista { list-style: none; margin: 0 0 1rem; padding: 0; }
+        #carritoLista li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--borde); }
+        #carritoLista .quitar { background: transparent; border: 1px solid var(--borde); color: var(--suave); border-radius: 6px; cursor: pointer; padding: .2rem .6rem; }
+        .vacio { color: var(--suave); }
+        .total { font-size: 1.3rem; font-weight: bold; }
+
+        form label { display: block; margin-top: .75rem; }
+        form input[type=text], form input[type=email], form input[type=password], form textarea { width: 100%; padding: .6rem; margin-top: .25rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
+        form input[type=submit] { margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+        #contacto form { max-width: 520px; }
+
+        #loginForm { position: absolute; right: 1rem; top: 100%; width: min(320px, calc(100vw - 2rem)); padding: 1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; display: none; }
+        .modal { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); align-items: center; justify-content: center; padding: 1rem; }
+        .modal-content { position: relative; width: min(420px, 100%); padding: 1.5rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
+        .close { position: absolute; top: .5rem; right: .9rem; font-size: 1.6rem; cursor: pointer; background: none; border: 0; color: var(--texto); }
+
+        footer { text-align: center; padding: 2rem 1rem; color: var(--suave); border-top: 1px solid var(--borde); }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>FACTIBLE</h1>
+        <p>Bebidas, combos y energizantes para tu juntada.</p>
+    </header>
+
+    <nav>
+        <a href="#productos">🥤 Bebidas</a>
+        <a href="#combos">🍹 Combos</a>
+        <a href="#contacto">✉️ Contacto</a>
+        <a href="#carrito">🛒 Carrito <span id="contadorCarrito">0</span></a>
+        <button type="button" id="loginBtn">👤 Cuenta</button>
+
+        <div id="loginForm">
+            <form action="login.php" method="post">
+                <label for="usuario">Usuario:</label>
+                <input type="text" id="usuario" name="usuario" required>
+                <label for="contrasena">Contraseña:</label>
+                <input type="password" id="contrasena" name="contrasena" required>
+                <input type="submit" value="Iniciar sesión">
+            </form>
+            <p>¿No tienes una cuenta? <a href="#" id="abrirRegistro" style="color: var(--acento2); text-decoration: underline;">Regístrate aquí</a>.</p>
+        </div>
+    </nav>
+
+    <main>
+        <section id="productos">
+            <h2>Bebidas</h2>
+            <div class="grilla" id="grillaProductos"></div>
+        </section>
+
+        <section id="combos">
+            <h2>Combos</h2>
+            <div id="contenedorCombos"></div>
+        </section>
+
+        <div id="carrito">
+            <h2>Carrito de compras</h2>
+            <ul id="carritoLista"></ul>
+            <p class="total">Total: <span id="totalCarrito">$0</span></p>
+            <button class="btn" type="button" id="btnComprar">Realizar compra</button>
+        </div>
+
+        <section id="contacto">
+            <h2>Contacto</h2>
+            <p>¿Tienes preguntas o querés hacer un pedido grande? ¡Escribinos!</p>
+            <form action="login.php" method="post">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <label for="mensaje">Mensaje:</label>
+                <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
+                <input type="submit" value="Enviar">
+            </form>
+        </section>
+    </main>
+
+    <footer>© 2026 Factible Bebidas</footer>
+
+    <div id="registroModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close" id="closeRegistro" aria-label="Cerrar">&times;</button>
+            <h2>Registro</h2>
+            <form action="registro.php" method="post">
+                <label for="nombre_reg">Nombre:</label>
+                <input type="text" id="nombre_reg" name="nombre_reg" required>
+                <label for="email_reg">Email:</label>
+                <input type="email" id="email_reg" name="email_reg" required>
+                <label for="usuario_reg">Usuario:</label>
+                <input type="text" id="usuario_reg" name="usuario_reg" required>
+                <label for="contrasena_reg">Contraseña:</label>
+                <input type="password" id="contrasena_reg" name="contrasena_reg" required>
+                <input type="submit" value="Registrarse">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const productos = [
+            { emoji: '🥃', nombre: 'Fernet Branca', detalle: '450 cc', precio: 17300 },
+            { emoji: '🥤', nombre: 'Coca-Cola', detalle: '2,25 L', precio: 5600 },
+            { emoji: '🥤', nombre: 'Sprite', detalle: '2,25 L', precio: 5600 },
+            { emoji: '🍺', nombre: 'Brahma', detalle: 'Pack x4 latas de 710 cc', precio: 13200 },
+            { emoji: '🥂', nombre: 'Federico de Alvear Extra Dulce', detalle: '750 cc', precio: 5300 },
+            { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', precio: 3400 },
+            { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', precio: 3400 },
+            { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800 },
+            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800 },
+            { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400 },
+            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500 }
+        ];
+
+        const combos = [
+            { grupo: '🍇 Combos Sky Berry', items: [
+                { nombre: 'Sky Berry + Baggio multifruta', detalle: 'Baggio 1 L', precio: 15900 },
+                { nombre: 'Sky Berry + Speed XL', detalle: 'Speed XL 473 cc', precio: 16300 },
+                { nombre: 'Sky Berry + Monster', detalle: 'Monster 473 cc', precio: 16900 },
+                { nombre: 'Sky Berry + Sprite', detalle: 'Sprite 2,25 L', precio: 19100 },
+                { nombre: 'Sky Berry + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 15300 }
+            ]},
+            { grupo: '🥃 Combos Fernet', items: [
+                { nombre: 'Fernet Branca + Coca-Cola', detalle: 'Fernet 450 cc + Coca-Cola 2,25 L', precio: 22900 }
+            ]},
+            { grupo: '🥂 Combos Federico de Alvear', items: [
+                { nombre: 'Federico de Alvear + Speed XL', detalle: 'Speed XL 473 cc', precio: 8100 },
+                { nombre: 'Federico de Alvear + Monster', detalle: 'Monster 473 cc', precio: 8700 },
+                { nombre: 'Federico de Alvear + Speed Energy', detalle: 'Speed Energy 250 cc', precio: 7100 }
+            ]}
+        ];
+
+        const carrito = [];
+        const fmt = n => '$' + n.toLocaleString('es-AR');
+
+        function crearCard(p, esCombo) {
+            const card = document.createElement('div');
+            card.className = 'card' + (esCombo ? ' combo' : '');
+            if (p.emoji) {
+                const e = document.createElement('div'); e.className = 'emoji'; e.textContent = p.emoji; card.appendChild(e);
+            }
+            const h = document.createElement('h3'); h.textContent = p.nombre; card.appendChild(h);
+            const d = document.createElement('p'); d.className = 'detalle'; d.textContent = p.detalle; card.appendChild(d);
+            const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = fmt(p.precio); card.appendChild(pr);
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Agregar al carrito';
+            b.addEventListener('click', () => agregarAlCarrito(p.nombre, p.precio));
+            card.appendChild(b);
+            return card;
+        }
+
+        const grilla = document.getElementById('grillaProductos');
+        productos.forEach(p => grilla.appendChild(crearCard(p, false)));
+
+        const contCombos = document.getElementById('contenedorCombos');
+        combos.forEach(g => {
+            const t = document.createElement('h3'); t.className = 'grupo'; t.textContent = g.grupo; contCombos.appendChild(t);
+            const gr = document.createElement('div'); gr.className = 'grilla';
+            g.items.forEach(i => gr.appendChild(crearCard(i, true)));
+            contCombos.appendChild(gr);
+        });
+
+        function agregarAlCarrito(nombre, precio) {
+            carrito.push({ nombre, precio });
+            renderCarrito();
+        }
+
+        function quitarDelCarrito(i) {
+            carrito.splice(i, 1);
+            renderCarrito();
+        }
+
+        function renderCarrito() {
+            const lista = document.getElementById('carritoLista');
+            lista.innerHTML = '';
+            if (carrito.length === 0) {
+                const li = document.createElement('li'); li.className = 'vacio';
+                li.textContent = 'Tu carrito está vacío. Agregá una bebida para empezar.';
+                lista.appendChild(li);
+            }
+            carrito.forEach((item, i) => {
+                const li = document.createElement('li');
+                const span = document.createElement('span'); span.textContent = item.nombre + ' - ' + fmt(item.precio);
+                const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quitar'; btn.textContent = 'Quitar';
+                btn.addEventListener('click', () => quitarDelCarrito(i));
+                li.appendChild(span); li.appendChild(btn); lista.appendChild(li);
+            });
+            const total = carrito.reduce((s, x) => s + x.precio, 0);
+            document.getElementById('totalCarrito').textContent = fmt(total);
+            document.getElementById('contadorCarrito').textContent = carrito.length;
+        }
+
+        document.getElementById('btnComprar').addEventListener('click', () => {
+            if (carrito.length === 0) { alert('Tu carrito está vacío.'); return; }
+            alert('Compra realizada. ¡Gracias por tu compra!');
+            carrito.length = 0;
+            renderCarrito();
+        });
+
+        const loginBtn = document.getElementById('loginBtn');
+        const loginForm = document.getElementById('loginForm');
+        const registroModal = document.getElementById('registroModal');
+
+        loginBtn.addEventListener('click', () => {
+            loginForm.style.display = loginForm.style.display === 'block' ? 'none' : 'block';
+        });
+        document.getElementById('abrirRegistro').addEventListener('click', e => {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registroModal.style.display = 'flex';
+        });
+        document.getElementById('closeRegistro').addEventListener('click', () => registroModal.style.display = 'none');
+        window.addEventListener('click', e => { if (e.target === registroModal) registroModal.style.display = 'none'; });
+
+        renderCarrito();
+    </script>
+</body>
+</html>
