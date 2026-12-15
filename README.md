@@ -1,0 +1,2 @@
+# Bebidas
+Página de bebidas.
