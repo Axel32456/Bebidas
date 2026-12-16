@@ -111,8 +111,14 @@
         #carritoLista .quitar { background: transparent; border: 1px solid var(--borde); color: var(--suave); border-radius: 6px; cursor: pointer; padding: .2rem .6rem; }
         .vacio { color: var(--suave); }
         .total { font-size: 1.3rem; font-weight: bold; }
-
-
+        .datos-pedido { display: grid; gap: .75rem; max-width: 520px; margin: 1rem 0; }
+        .datos-pedido label { display: block; color: var(--suave); font-size: .9rem; }
+        .datos-pedido input, .datos-pedido textarea { width: 100%; margin-top: .25rem; padding: .6rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
+        .acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+        .btn-wa { background: #25d366; color: #06210f; }
+        .btn-sec { background: transparent; border: 1px solid var(--borde); color: var(--suave); }
+        #estadoPedido { margin: .75rem 0 0; min-height: 1.5em; color: var(--suave); }
+        #estadoPedido.error { color: var(--acento); }
 
         footer { text-align: center; padding: 2rem 1rem; color: var(--suave); border-top: 1px solid var(--borde); }
 
@@ -215,7 +221,25 @@
             <h2>Carrito de compras</h2>
             <ul id="carritoLista"></ul>
             <p class="total">Total: <span id="totalCarrito">$0</span></p>
-            <button class="btn" type="button" id="btnComprar">Realizar compra</button>
+            <div class="datos-pedido">
+                <div>
+                    <label for="clienteNombre">Tu nombre</label>
+                    <input type="text" id="clienteNombre" autocomplete="name">
+                </div>
+                <div>
+                    <label for="clienteDireccion">Dirección de entrega (o escribí "Retiro")</label>
+                    <input type="text" id="clienteDireccion" autocomplete="street-address">
+                </div>
+                <div>
+                    <label for="clienteNota">Aclaraciones (opcional)</label>
+                    <textarea id="clienteNota" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="btn btn-wa" type="button" id="btnWhatsapp">Enviar pedido por WhatsApp</button>
+                <button class="btn btn-sec" type="button" id="btnVaciar">Vaciar carrito</button>
+            </div>
+            <p id="estadoPedido" role="status"></p>
         </div>
 
     </main>
@@ -224,6 +248,11 @@
 
     <script>
         // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
+
+        // WhatsApp que recibe los pedidos: código de país + número, solo dígitos y sin "+", "0" ni "15".
+        // Ejemplo Argentina (celular): 5491112345678. Si lo dejás vacío, WhatsApp te deja elegir el contacto.
+        const NUMERO_WHATSAPP = '5491127063086';
+        const NOMBRE_NEGOCIO = 'Drink Time';
 
         // 1) Las 3 imágenes de la presentación (tamaño: 1200 x 720 px)
         const portada = [
@@ -532,11 +561,45 @@
             $('contadorCarrito').textContent = unidades;
         }
 
-        $('btnComprar').addEventListener('click', () => {
-            if (carrito.length === 0) { alert('Tu carrito está vacío.'); return; }
-            alert('Compra realizada. ¡Gracias por tu compra!');
+        // ---- Enviar pedido por WhatsApp ----
+        function avisoPedido(texto, esError) {
+            const el = $('estadoPedido');
+            el.textContent = texto;
+            el.className = esError ? 'error' : '';
+        }
+
+        function armarMensaje(nombre, direccion, nota) {
+            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+            const lineas = carrito.map(x => '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant));
+            let msg = '*Nuevo pedido - ' + NOMBRE_NEGOCIO + '*\n\n' +
+                'Nombre: ' + nombre + '\n' +
+                'Entrega: ' + direccion + '\n\n' +
+                '*Pedido:*\n' + lineas.join('\n') + '\n\n' +
+                '*Total: ' + fmt(total) + '*';
+            if (nota) msg += '\n\nAclaraciones: ' + nota;
+            return msg;
+        }
+
+        $('btnWhatsapp').addEventListener('click', () => {
+            if (carrito.length === 0) { avisoPedido('Agregá algo al carrito antes de enviar el pedido.', true); return; }
+            const nombre = $('clienteNombre').value.trim();
+            const direccion = $('clienteDireccion').value.trim();
+            const nota = $('clienteNota').value.trim();
+            if (!nombre) { avisoPedido('Escribí tu nombre.', true); $('clienteNombre').focus(); return; }
+            if (!direccion) { avisoPedido('Escribí la dirección de entrega (o "Retiro").', true); $('clienteDireccion').focus(); return; }
+
+            const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
+            const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(armarMensaje(nombre, direccion, nota));
+            const a = document.createElement('a');
+            a.href = url; a.target = '_blank'; a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); a.remove();
+            avisoPedido('Se abrió WhatsApp con tu pedido. Enviá el mensaje para confirmarlo.', false);
+        });
+
+        $('btnVaciar').addEventListener('click', () => {
             carrito.length = 0;
             renderCarrito();
+            avisoPedido('', false);
         });
 
         renderCarrito();
