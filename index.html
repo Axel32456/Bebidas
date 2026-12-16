@@ -37,15 +37,16 @@
 
         .foto { width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #fff; border: 1px dashed var(--borde); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
         .foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .btn, .card button { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
-        .btn:hover, .card button:hover { filter: brightness(1.1); }
+        .btn, .card .agregar { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+        .btn:hover, .card .agregar:hover { filter: brightness(1.1); }
 
         /* Portada (slide de presentación) */
         #inicio { padding-top: 1.25rem; }
         .slider { position: relative; overflow: hidden; background: var(--superficie); border: 1px solid var(--acento); border-radius: 14px; }
         .slider-track { display: flex; transition: transform .5s ease; }
         .slide { flex: 0 0 100%; min-width: 0; }
-        .slide .foto { aspect-ratio: 1200 / 720; border: 0; border-radius: 0; font-size: 5rem; }
+        .slide .foto { aspect-ratio: 1200 / 720; border: 0; border-radius: 0; font-size: 5rem; background: var(--fondo); }
+        .slide .foto img { object-fit: cover; }
         .flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--borde); background: rgba(20,16,31,.85); color: var(--texto); font-size: 1.6rem; line-height: 1; cursor: pointer; }
         .flecha:hover { border-color: var(--acento); }
         .flecha.prev { left: .6rem; }
@@ -85,6 +86,9 @@
         .stepper button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font-size: 1.4rem; line-height: 1; cursor: pointer; }
         .stepper button:hover { border-color: var(--acento); }
         .stepper output { min-width: 2rem; text-align: center; font-size: 1.4rem; font-weight: bold; }
+        .stepper.chico { gap: .5rem; }
+        .stepper.chico button { width: 2rem; height: 2rem; font-size: 1.1rem; }
+        .stepper.chico output { min-width: 1.6rem; font-size: 1.1rem; }
 
         .resumen { display: flex; flex-direction: column; gap: .5rem; padding-top: 1.25rem; border-top: 1px solid var(--borde); }
         .resumen-detalle { margin: 0; color: var(--suave); }
@@ -95,24 +99,20 @@
         .card { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
         .card h3 { margin: 0; font-size: 1.05rem; }
         .card .detalle { margin: 0; color: var(--suave); font-size: .9rem; flex: 1; }
+        .card .cant-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--suave); font-size: .9rem; }
         .precio { font-size: 1.4rem; font-weight: bold; color: var(--acento2); }
 
         #carrito { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 1.25rem; margin-top: 2.5rem; }
         #carritoLista { list-style: none; margin: 0 0 1rem; padding: 0; }
-        #carritoLista li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--borde); }
+        #carritoLista li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .7rem 0; border-bottom: 1px solid var(--borde); }
+        #carritoLista .item-info { flex: 1 1 220px; min-width: 0; }
+        #carritoLista .item-info small { display: block; color: var(--suave); }
+        #carritoLista .item-sub { min-width: 5.5rem; text-align: right; font-weight: bold; color: var(--acento2); }
         #carritoLista .quitar { background: transparent; border: 1px solid var(--borde); color: var(--suave); border-radius: 6px; cursor: pointer; padding: .2rem .6rem; }
         .vacio { color: var(--suave); }
         .total { font-size: 1.3rem; font-weight: bold; }
 
-        form label { display: block; margin-top: .75rem; }
-        form input[type=text], form input[type=email], form input[type=password], form textarea { width: 100%; padding: .6rem; margin-top: .25rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
-        form input[type=submit] { margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
-        #contacto form { max-width: 520px; }
 
-        #loginForm { position: absolute; right: 1rem; top: 100%; width: min(320px, calc(100vw - 2rem)); padding: 1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; display: none; }
-        .modal { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); align-items: center; justify-content: center; padding: 1rem; }
-        .modal-content { position: relative; width: min(420px, 100%); padding: 1.5rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
-        .close { position: absolute; top: .5rem; right: .9rem; font-size: 1.6rem; cursor: pointer; background: none; border: 0; color: var(--texto); }
 
         footer { text-align: center; padding: 2rem 1rem; color: var(--suave); border-top: 1px solid var(--borde); }
 
@@ -138,20 +138,7 @@
     <nav>
         <a href="#armar">🍹 Armar pedido</a>
         <a href="#productos">🥤 Bebidas</a>
-        <a href="#contacto">✉️ Contacto</a>
         <a href="#carrito">🛒 Carrito <span id="contadorCarrito">0</span></a>
-        <button type="button" id="loginBtn">👤 Cuenta</button>
-
-        <div id="loginForm">
-            <form action="login.php" method="post">
-                <label for="usuario">Usuario:</label>
-                <input type="text" id="usuario" name="usuario" required>
-                <label for="contrasena">Contraseña:</label>
-                <input type="password" id="contrasena" name="contrasena" required>
-                <input type="submit" value="Iniciar sesión">
-            </form>
-            <p>¿No tienes una cuenta? <a href="#" id="abrirRegistro" style="color: var(--acento2); text-decoration: underline;">Regístrate aquí</a>.</p>
-        </div>
     </nav>
 
     <main>
@@ -231,40 +218,9 @@
             <button class="btn" type="button" id="btnComprar">Realizar compra</button>
         </div>
 
-        <section id="contacto">
-            <h2>Contacto</h2>
-            <p>¿Tienes preguntas o querés hacer un pedido grande? ¡Escribinos!</p>
-            <form action="login.php" method="post">
-                <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" required>
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
-                <label for="mensaje">Mensaje:</label>
-                <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
-                <input type="submit" value="Enviar">
-            </form>
-        </section>
     </main>
 
     <footer>© 2026 Factible Bebidas</footer>
-
-    <div id="registroModal" class="modal">
-        <div class="modal-content">
-            <button type="button" class="close" id="closeRegistro" aria-label="Cerrar">&times;</button>
-            <h2>Registro</h2>
-            <form action="registro.php" method="post">
-                <label for="nombre_reg">Nombre:</label>
-                <input type="text" id="nombre_reg" name="nombre_reg" required>
-                <label for="email_reg">Email:</label>
-                <input type="email" id="email_reg" name="email_reg" required>
-                <label for="usuario_reg">Usuario:</label>
-                <input type="text" id="usuario_reg" name="usuario_reg" required>
-                <label for="contrasena_reg">Contraseña:</label>
-                <input type="password" id="contrasena_reg" name="contrasena_reg" required>
-                <input type="submit" value="Registrarse">
-            </form>
-        </div>
-    </div>
 
     <script>
         // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
@@ -410,7 +366,7 @@
         }
 
         function renderBase() {
-            $('opBase').replaceChildren(...bases.map(b => opcion('base', b.emoji + ' ' + b.nombre, b === estado.base, () => {
+            $('opBase').replaceChildren(...bases.map(b => opcion('base', (b.emoji ? b.emoji + ' ' : '') + b.nombre, b === estado.base, () => {
                 estado.base = b;
                 estado.sabor = b.sabores ? b.sabores[0] : null;
                 estado.acomp = 0;
@@ -463,7 +419,7 @@
 
         $('btnAgregarPedido').addEventListener('click', e => {
             const a = estado.base.acomp[estado.acomp];
-            agregarAlCarrito(nombrePedido() + (estado.cant > 1 ? ' x' + estado.cant : ''), a.precio * estado.cant);
+            agregarAlCarrito(nombrePedido(), a.precio, estado.cant);
             const btn = e.currentTarget;
             btn.textContent = '¡Agregado al carrito!';
             setTimeout(() => { btn.textContent = 'Agregar pedido al carrito'; }, 1400);
@@ -477,6 +433,12 @@
         actualizar();
 
         // ---- 3) Bebidas individuales ----
+        function botonCant(texto, aria, fn) {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = texto;
+            b.setAttribute('aria-label', aria); b.addEventListener('click', fn);
+            return b;
+        }
+
         function crearCard(p) {
             const card = document.createElement('div');
             card.className = 'card';
@@ -484,8 +446,25 @@
             const h = document.createElement('h3'); h.textContent = p.nombre; card.appendChild(h);
             const d = document.createElement('p'); d.className = 'detalle'; d.textContent = p.detalle; card.appendChild(d);
             const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = fmt(p.precio); card.appendChild(pr);
-            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Agregar al carrito';
-            b.addEventListener('click', () => agregarAlCarrito(p.nombre, p.precio));
+
+            let cant = 1;
+            const fila = document.createElement('div'); fila.className = 'cant-fila';
+            const et = document.createElement('span'); et.textContent = 'Cantidad';
+            const sel = document.createElement('div'); sel.className = 'stepper chico';
+            const out = document.createElement('output'); out.textContent = cant; out.setAttribute('aria-live', 'polite');
+            const menos = botonCant('\u2212', 'Menos unidades de ' + p.nombre, () => { if (cant > 1) { cant--; out.textContent = cant; } });
+            const mas = botonCant('+', 'Más unidades de ' + p.nombre, () => { if (cant < 99) { cant++; out.textContent = cant; } });
+            sel.append(menos, out, mas);
+            fila.append(et, sel);
+            card.appendChild(fila);
+
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'agregar'; b.textContent = 'Agregar al carrito';
+            b.addEventListener('click', () => {
+                agregarAlCarrito(p.nombre, p.precio, cant);
+                cant = 1; out.textContent = cant;
+                b.textContent = '¡Agregado!';
+                setTimeout(() => { b.textContent = 'Agregar al carrito'; }, 1200);
+            });
             card.appendChild(b);
             return card;
         }
@@ -494,9 +473,19 @@
         productos.forEach(p => grilla.appendChild(crearCard(p)));
 
         // ---- Carrito ----
-        function agregarAlCarrito(nombre, precio) {
-            carrito.push({ nombre, precio });
+        function agregarAlCarrito(nombre, precio, cant = 1) {
+            const ex = carrito.find(x => x.nombre === nombre && x.precio === precio);
+            if (ex) ex.cant = Math.min(99, ex.cant + cant);
+            else carrito.push({ nombre, precio, cant });
             renderCarrito();
+        }
+
+        function cambiarCantidad(i, delta, claseFoco) {
+            const it = carrito[i];
+            it.cant = Math.min(99, Math.max(1, it.cant + delta));
+            renderCarrito();
+            const li = $('carritoLista').children[i];
+            if (li) { const b = li.querySelector('.' + claseFoco); if (b) b.focus(); }
         }
 
         function quitarDelCarrito(i) {
@@ -514,14 +503,33 @@
             }
             carrito.forEach((item, i) => {
                 const li = document.createElement('li');
-                const span = document.createElement('span'); span.textContent = item.nombre + ' - ' + fmt(item.precio);
+
+                const info = document.createElement('div'); info.className = 'item-info';
+                const nom = document.createElement('span'); nom.textContent = item.nombre;
+                const unit = document.createElement('small'); unit.textContent = fmt(item.precio) + ' c/u';
+                info.append(nom, unit);
+
+                const sel = document.createElement('div'); sel.className = 'stepper chico';
+                const menos = botonCant('\u2212', 'Menos unidades de ' + item.nombre, () => cambiarCantidad(i, -1, 'menos'));
+                menos.classList.add('menos');
+                const out = document.createElement('output'); out.textContent = item.cant;
+                const mas = botonCant('+', 'Más unidades de ' + item.nombre, () => cambiarCantidad(i, 1, 'mas'));
+                mas.classList.add('mas');
+                sel.append(menos, out, mas);
+
+                const sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = fmt(item.precio * item.cant);
+
                 const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quitar'; btn.textContent = 'Quitar';
+                btn.setAttribute('aria-label', 'Quitar ' + item.nombre + ' del carrito');
                 btn.addEventListener('click', () => quitarDelCarrito(i));
-                li.appendChild(span); li.appendChild(btn); lista.appendChild(li);
+
+                li.append(info, sel, sub, btn);
+                lista.appendChild(li);
             });
-            const total = carrito.reduce((s, x) => s + x.precio, 0);
+            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+            const unidades = carrito.reduce((t, x) => t + x.cant, 0);
             $('totalCarrito').textContent = fmt(total);
-            $('contadorCarrito').textContent = carrito.length;
+            $('contadorCarrito').textContent = unidades;
         }
 
         $('btnComprar').addEventListener('click', () => {
@@ -530,22 +538,6 @@
             carrito.length = 0;
             renderCarrito();
         });
-
-        // ---- Cuenta y registro ----
-        const loginBtn = $('loginBtn');
-        const loginForm = $('loginForm');
-        const registroModal = $('registroModal');
-
-        loginBtn.addEventListener('click', () => {
-            loginForm.style.display = loginForm.style.display === 'block' ? 'none' : 'block';
-        });
-        $('abrirRegistro').addEventListener('click', e => {
-            e.preventDefault();
-            loginForm.style.display = 'none';
-            registroModal.style.display = 'flex';
-        });
-        $('closeRegistro').addEventListener('click', () => registroModal.style.display = 'none');
-        window.addEventListener('click', e => { if (e.target === registroModal) registroModal.style.display = 'none'; });
 
         renderCarrito();
     </script>
