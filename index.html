@@ -263,15 +263,21 @@
 
         // 2) Armá tu pedido: combos y bebidas disponibles
         //    hielo: recargo (en $) que se suma al elegir "Con hielo" (0 si no lleva recargo)
-        //    sinAcomp: true -> no se muestra el paso de acompañamiento
+        //    sinAcomp: true -> (opcional) oculta el paso de acompañamiento
+        // Acompañantes de Skyy y Smirnoff (precio = el de la bebida suelta). El combo cuesta: precio de la botella + acompañante.
+        const extras = [
+            { nombre: 'Monster 473 cc', precio: 3400, imagen: 'Sky Berry + Monster.png' },
+            { nombre: 'Speed XL 473 cc', precio: 2800, imagen: 'Sky Berry + Speed XL.png' },
+            { nombre: 'Speed Energy 250 cc', precio: 1800, imagen: '' },
+            { nombre: 'Sprite 2,25 L', precio: 5600, imagen: 'Sky Berry + Sprite.png' },
+            { nombre: 'Baggio multifruta 1 L', precio: 2400, imagen: 'Sky Berry + Baggio multifruta.png' }
+        ];
+        const PRECIO_SKYY = 13500;
+        const PRECIO_SMIRNOFF = 13000; // provisorio
+        const conExtras = precioBotella => extras.map(e => ({ ...e, precio: precioBotella + e.precio }));
+
         const bases = [
-            { nombre: 'Skyy', emoji: '', sabores: ['Cosmic', 'Berry', 'Citrus'], vaso: true, acomp: [
-                { nombre: 'Monster 473 cc', precio: 16900, imagen: 'Sky Berry + Monster.png' },
-                { nombre: 'Speed XL 473 cc', precio: 16300, imagen: 'Sky Berry + Speed XL.png' },
-                { nombre: 'Speed Energy 250 cc', precio: 15300, imagen: '' },
-                { nombre: 'Sprite 2,25 L', precio: 19100, imagen: 'Sky Berry + Sprite.png' },
-                { nombre: 'Baggio multifruta 1 L', precio: 15900, imagen: 'Sky Berry + Baggio multifruta.png' }
-            ]},
+            { nombre: 'Skyy', emoji: '', sabores: ['Cosmic', 'Berry', 'Citrus'], vaso: true, acomp: conExtras(PRECIO_SKYY) },
             { nombre: 'Federico de Alvear', emoji: '', sabores: null, vaso: false, acomp: [
                 { nombre: 'Speed XL 473 cc', precio: 8100, imagen: '' },
                 { nombre: 'Monster 473 cc', precio: 8700, imagen: '' },
@@ -280,9 +286,7 @@
             { nombre: 'Fernet Branca', emoji: '', sabores: null, vaso: false, acomp: [
                 { nombre: 'Coca-Cola 2,25 L', precio: 22900, imagen: 'Fernet Branca + Coca-Cola.png' }
             ]},
-            { nombre: 'Smirnoff', emoji: '', sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'], vaso: false, hielo: 1500, sinAcomp: true, acomp: [
-                { nombre: 'Smirnoff', precio: 13000, imagen: '' }
-            ]}
+            { nombre: 'Smirnoff', emoji: '', sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'], vaso: false, hielo: 1500, acomp: conExtras(PRECIO_SMIRNOFF) }
         ];
         const imagenVaso = 'vaso.png';
 
@@ -298,6 +302,7 @@
             { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800, imagen: 'speed.png' },
             { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, imagen: 'speed.png' },
             { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400, imagen: 'baggio.png' },
+            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' },
             { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' }
         ];
 
@@ -574,16 +579,34 @@
         }
 
         // ---- Enviar pedido por WhatsApp ----
+        // Código de 4 dígitos: no se repite en este dispositivo hasta agotar los 9000 posibles.
+        const codigosUsados = (() => {
+            try { return new Set(JSON.parse(localStorage.getItem('codigosPedido') || '[]')); }
+            catch (e) { return new Set(); }
+        })();
+
+        function nuevoCodigo() {
+            if (codigosUsados.size >= 9000) codigosUsados.clear();
+            let c;
+            do { c = 1000 + Math.floor(Math.random() * 9000); } while (codigosUsados.has(c));
+            codigosUsados.add(c);
+            try { localStorage.setItem('codigosPedido', JSON.stringify([...codigosUsados])); } catch (e) { /* sin almacenamiento */ }
+            return String(c);
+        }
+
+        // Si se reenvía el mismo pedido (mismos productos y datos) se conserva el mismo código.
+        let envioActual = null;
+
         function avisoPedido(texto, esError) {
             const el = $('estadoPedido');
             el.textContent = texto;
             el.className = esError ? 'error' : '';
         }
 
-        function armarMensaje(nombre, direccion, nota) {
+        function armarMensaje(codigo, nombre, direccion, nota) {
             const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
             const lineas = carrito.map(x => '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant));
-            let msg = '*Nuevo pedido - ' + NOMBRE_NEGOCIO + '*\n\n' +
+            let msg = '*Nuevo pedido #' + codigo + ' - ' + NOMBRE_NEGOCIO + '*\n\n' +
                 'Nombre: ' + nombre + '\n' +
                 'Entrega: ' + direccion + '\n\n' +
                 '*Pedido:*\n' + lineas.join('\n') + '\n\n' +
@@ -600,16 +623,21 @@
             if (!nombre) { avisoPedido('Escribí tu nombre.', true); $('clienteNombre').focus(); return; }
             if (!direccion) { avisoPedido('Escribí la dirección de entrega (o "Retiro").', true); $('clienteDireccion').focus(); return; }
 
+            const firma = JSON.stringify([carrito, nombre, direccion, nota]);
+            if (!envioActual || envioActual.firma !== firma) envioActual = { firma, codigo: nuevoCodigo() };
+            const codigo = envioActual.codigo;
+
             const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
-            const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(armarMensaje(nombre, direccion, nota));
+            const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(armarMensaje(codigo, nombre, direccion, nota));
             const a = document.createElement('a');
             a.href = url; a.target = '_blank'; a.rel = 'noopener';
             document.body.appendChild(a); a.click(); a.remove();
-            avisoPedido('Se abrió WhatsApp con tu pedido. Enviá el mensaje para confirmarlo.', false);
+            avisoPedido('Pedido #' + codigo + ': se abrió WhatsApp con tu pedido. Enviá el mensaje para confirmarlo.', false);
         });
 
         $('btnVaciar').addEventListener('click', () => {
             carrito.length = 0;
+            envioActual = null;
             renderCarrito();
             avisoPedido('', false);
         });
