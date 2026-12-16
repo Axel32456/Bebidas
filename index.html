@@ -163,7 +163,7 @@
             <h2>Armá tu pedido</h2>
             <div class="armador">
                 <div class="paso">
-                    <h3 class="paso-titulo">Elegí tu combo</h3>
+                    <h3 class="paso-titulo">Elegí tu combo o bebida</h3>
                     <div class="op-cards" id="opBase" role="radiogroup" aria-label="Combo"></div>
                 </div>
 
@@ -172,7 +172,7 @@
                     <div class="op-cards" id="opSabor" role="radiogroup" aria-label="Sabor"></div>
                 </div>
 
-                <div class="paso">
+                <div class="paso" id="pasoAcomp">
                     <h3 class="paso-titulo">Elegí tu acompañamiento</h3>
                     <div class="lista" id="opAcomp" role="radiogroup" aria-label="Acompañamiento"></div>
                 </div>
@@ -195,11 +195,11 @@
                 </div>
 
                 <div class="paso">
-                    <h3 class="paso-titulo">Cantidad de combos</h3>
+                    <h3 class="paso-titulo">Cantidad</h3>
                     <div class="stepper">
-                        <button type="button" id="cantMenos" aria-label="Quitar un combo">&minus;</button>
+                        <button type="button" id="cantMenos" aria-label="Menos cantidad">&minus;</button>
                         <output id="cantidad" aria-live="polite">1</output>
-                        <button type="button" id="cantMas" aria-label="Agregar un combo">+</button>
+                        <button type="button" id="cantMas" aria-label="Más cantidad">+</button>
                     </div>
                 </div>
 
@@ -261,7 +261,9 @@
             { nombre: 'Sky Berry + Baggio multifruta', imagen: 'Sky Berry + Baggio multifruta.png' }
         ];
 
-        // 2) Armá tu pedido: combos disponibles
+        // 2) Armá tu pedido: combos y bebidas disponibles
+        //    hielo: recargo (en $) que se suma al elegir "Con hielo" (0 si no lleva recargo)
+        //    sinAcomp: true -> no se muestra el paso de acompañamiento
         const bases = [
             { nombre: 'Skyy', emoji: '', sabores: ['Cosmic', 'Berry', 'Citrus'], vaso: true, acomp: [
                 { nombre: 'Monster 473 cc', precio: 16900, imagen: 'Sky Berry + Monster.png' },
@@ -277,6 +279,9 @@
             ]},
             { nombre: 'Fernet Branca', emoji: '', sabores: null, vaso: false, acomp: [
                 { nombre: 'Coca-Cola 2,25 L', precio: 22900, imagen: 'Fernet Branca + Coca-Cola.png' }
+            ]},
+            { nombre: 'Smirnoff', emoji: '', sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'], vaso: false, hielo: 1500, sinAcomp: true, acomp: [
+                { nombre: 'Smirnoff', precio: 13000, imagen: '' }
             ]}
         ];
         const imagenVaso = 'vaso.png';
@@ -293,7 +298,6 @@
             { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800, imagen: 'speed.png' },
             { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, imagen: 'speed.png' },
             { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400, imagen: 'baggio.png' },
-            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' },
             { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' }
         ];
 
@@ -401,6 +405,7 @@
                 estado.acomp = 0;
                 renderSabor();
                 renderAcomp();
+                renderHielo();
                 actualizar();
             }, null, 'op-card')));
         }
@@ -417,6 +422,7 @@
         }
 
         function renderAcomp() {
+            $('pasoAcomp').hidden = !!estado.base.sinAcomp;
             $('opAcomp').replaceChildren(...estado.base.acomp.map((a, i) => opcion('acomp', a.nombre, i === estado.acomp, () => {
                 estado.acomp = i;
                 actualizar();
@@ -424,31 +430,37 @@
         }
 
         function renderHielo() {
+            const recargo = estado.base.hielo || 0;
             $('opHielo').replaceChildren(...['Con hielo', 'Sin hielo'].map(h => opcion('hielo', h, h === estado.hielo, () => {
                 estado.hielo = h;
                 actualizar();
-            }, null, 'op-lista')));
+            }, (h === 'Con hielo' && recargo) ? '+' + fmt(recargo) : null, 'op-lista')));
         }
 
         function nombrePedido() {
             const b = estado.base, a = b.acomp[estado.acomp];
-            return 'Combo ' + b.nombre + (estado.sabor ? ' ' + estado.sabor : '') + ' + ' + a.nombre + ' (' + estado.hielo.toLowerCase() + ')';
+            const conAcomp = !b.sinAcomp;
+            return (conAcomp ? 'Combo ' : '') + b.nombre + (estado.sabor ? ' ' + estado.sabor : '') +
+                (conAcomp ? ' + ' + a.nombre : '') + ' (' + estado.hielo.toLowerCase() + ')';
+        }
+
+        function precioUnitario() {
+            const b = estado.base, a = b.acomp[estado.acomp];
+            return a.precio + (estado.hielo === 'Con hielo' ? (b.hielo || 0) : 0);
         }
 
         function actualizar() {
-            const a = estado.base.acomp[estado.acomp];
             $('pasoVaso').hidden = !estado.base.vaso;
             $('cantidad').textContent = estado.cant;
-            $('resumenDetalle').textContent = nombrePedido() + ' · ' + estado.cant + (estado.cant === 1 ? ' combo' : ' combos');
-            $('resumenTotal').textContent = fmt(a.precio * estado.cant);
+            $('resumenDetalle').textContent = nombrePedido() + ' · ' + estado.cant + (estado.cant === 1 ? ' unidad' : ' unidades');
+            $('resumenTotal').textContent = fmt(precioUnitario() * estado.cant);
         }
 
         $('cantMenos').addEventListener('click', () => { if (estado.cant > 1) { estado.cant--; actualizar(); } });
         $('cantMas').addEventListener('click', () => { if (estado.cant < 20) { estado.cant++; actualizar(); } });
 
         $('btnAgregarPedido').addEventListener('click', e => {
-            const a = estado.base.acomp[estado.acomp];
-            agregarAlCarrito(nombrePedido(), a.precio, estado.cant);
+            agregarAlCarrito(nombrePedido(), precioUnitario(), estado.cant);
             const btn = e.currentTarget;
             btn.textContent = '¡Agregado al carrito!';
             setTimeout(() => { btn.textContent = 'Agregar pedido al carrito'; }, 1400);
