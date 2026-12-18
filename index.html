@@ -102,6 +102,12 @@
         .card .cant-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--suave); font-size: .9rem; }
         .precio { font-size: 1.4rem; font-weight: bold; color: var(--acento2); }
 
+        /* Alquiler de pool e inflables */
+        .alquiler-card .foto { aspect-ratio: 16 / 10; }
+        .alquiler-card .detalle { min-height: 3em; }
+        .alquiler-consulta { width: 100%; margin-top: .35rem; }
+        .consulta-nota { color: var(--suave); font-size: .9rem; margin: -.5rem 0 1rem; }
+
         #carrito { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 1.25rem; margin-top: 2.5rem; }
         #carritoLista { list-style: none; margin: 0 0 1rem; padding: 0; }
         #carritoLista li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .7rem 0; border-bottom: 1px solid var(--borde); }
@@ -132,18 +138,43 @@
             html { scroll-behavior: auto; }
             .slider-track { transition: none; }
         }
+    
+        /* MT Club - demostración local */
+        #mtclub { margin-top: 2rem; padding: 1.25rem; background: linear-gradient(145deg, #21152f, #171020); border: 1px solid var(--acento); border-radius: 16px; }
+        .mtc-aviso { padding: .85rem 1rem; border: 1px solid #8b6a24; background: rgba(255,210,63,.09); border-radius: 10px; color: #ffe69a; font-size: .9rem; }
+        .mtc-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 1rem; }
+        .mtc-card { padding: 1rem; background: rgba(255,255,255,.045); border: 1px solid var(--borde); border-radius: 12px; }
+        .mtc-card h3 { margin: 0 0 .75rem; }
+        .mtc-card label { display:block; margin:.55rem 0 .25rem; color:var(--suave); font-size:.9rem; }
+        .mtc-card input, .mtc-card select { width:100%; padding:.65rem; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); font:inherit; }
+        .mtc-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem; }
+        .mtc-secondary { background:transparent; color:var(--texto); border:1px solid var(--borde); }
+        .mtc-stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem; margin:1rem 0; }
+        .mtc-stamp { aspect-ratio:1; display:grid; place-items:center; border:1px solid #59476a; border-radius:10px; background:#392b49; color:#c9b8d8; font-weight:bold; }
+        .mtc-stamp.filled { background:var(--acento2); color:#21152f; border-color:var(--acento2); }
+        .mtc-stat { font-size:1.8rem; font-weight:bold; color:var(--acento2); }
+        .mtc-muted { color:var(--suave); font-size:.88rem; }
+        .mtc-status { min-height:1.4rem; margin:.65rem 0 0; color:var(--ok); }
+        .mtc-list { padding-left:1.2rem; }
+        .mtc-list li { margin:.45rem 0; }
+        .mtc-hidden { display:none !important; }
+        .mtc-pill { display:inline-block; padding:.15rem .55rem; border-radius:999px; background:rgba(46,204,113,.15); color:var(--ok); font-size:.78rem; }
+        @media(max-width:560px){ #mtclub{padding:.9rem;} .mtc-actions .btn{flex:1 1 100%;} }
+
     </style>
 </head>
 
 <body>
     <header>
-        <h1>DRINK TIME</h1>
+        <h1>MT BEBIDAS</h1>
         <p>Bebidas, combos y energizantes para tu juntada.</p>
     </header>
 
     <nav>
         <a href="#armar">🍹 Armar pedido</a>
         <a href="#productos">🥤 Bebidas</a>
+        <a href="#alquileres">🎱 Alquileres</a>
+        <a href="#mtclub">⭐ MT Club</a>
         <a href="#carrito">🛒 Carrito <span id="contadorCarrito">0</span></a>
     </nav>
 
@@ -217,6 +248,35 @@
             <div class="grilla" id="grillaProductos"></div>
         </section>
 
+        <!-- 4) Alquiler de pool e inflables -->
+        <section id="alquileres">
+            <h2>Alquiler de pool e inflables</h2>
+            <p class="consulta-nota">Consultá precios, disponibilidad, duración del alquiler y condiciones de entrega.</p>
+            <div class="grilla">
+                <article class="card alquiler-card">
+                    <div class="foto">
+                        <img src="pool.png" alt="Mesa de pool"
+                             onerror="this.remove(); this.parentElement.textContent='🎱';">
+                    </div>
+                    <h3>Alquiler de pool</h3>
+                    <p class="detalle">Consultanos por disponibilidad, traslado y tiempo de alquiler.</p>
+                    <button type="button" class="btn alquiler-consulta"
+                            onclick="consultarAlquiler('Mesa de pool')">Consultar por WhatsApp</button>
+                </article>
+
+                <article class="card alquiler-card">
+                    <div class="foto">
+                        <img src="inflables.png" alt="Inflables"
+                             onerror="this.remove(); this.parentElement.textContent='🏰';">
+                    </div>
+                    <h3>Alquiler de inflables</h3>
+                    <p class="detalle">Consultanos qué modelos hay disponibles y para qué edades o eventos.</p>
+                    <button type="button" class="btn alquiler-consulta"
+                            onclick="consultarAlquiler('Inflables')">Consultar por WhatsApp</button>
+                </article>
+            </div>
+        </section>
+
         <div id="carrito">
             <h2>Carrito de compras</h2>
             <ul id="carritoLista"></ul>
@@ -242,6 +302,86 @@
             <p id="estadoPedido" role="status"></p>
         </div>
 
+
+        <!-- MT Club: demostración funcional local -->
+        <section id="mtclub">
+            <h2>⭐ MT Club</h2>
+            <p>Tu tarjeta de fidelización: completá 10 sellos y obtené un 10% de descuento.</p>
+            <div class="mtc-aviso"><strong>Modo de prueba:</strong> los datos se guardan solamente en este navegador. Los pagos son simulados; no se cobra dinero ni se conecta con Mercado Pago o bancos.</div>
+
+            <div class="mtc-grid" style="margin-top:1rem">
+                <div class="mtc-card" id="mtcRegistro">
+                    <h3>Crear cuenta / ingresar</h3>
+                    <p class="mtc-muted">En esta demo, el código de verificación es siempre <strong>123456</strong>.</p>
+                    <label for="mtcNombre">Nombre</label>
+                    <input id="mtcNombre" type="text" autocomplete="name" placeholder="Tu nombre">
+                    <label for="mtcTelefono">Teléfono</label>
+                    <input id="mtcTelefono" type="tel" autocomplete="tel" placeholder="Ej. 5491112345678">
+                    <div class="mtc-actions">
+                        <button type="button" class="btn" id="mtcEnviarCodigo">Enviar código de prueba</button>
+                    </div>
+                    <div id="mtcVerificacion" class="mtc-hidden">
+                        <label for="mtcCodigo">Código de verificación</label>
+                        <input id="mtcCodigo" inputmode="numeric" maxlength="6" placeholder="123456">
+                        <div class="mtc-actions"><button type="button" class="btn" id="mtcVerificar">Verificar y entrar</button></div>
+                    </div>
+                    <p class="mtc-status" id="mtcRegistroEstado" role="status"></p>
+                </div>
+
+                <div class="mtc-card mtc-hidden" id="mtcCuenta">
+                    <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center">
+                        <h3 style="margin:0">Mi tarjeta</h3><span class="mtc-pill">MT CLUB</span>
+                    </div>
+                    <p id="mtcSaludo" class="mtc-muted"></p>
+                    <div class="mtc-stamps" id="mtcSellos" aria-label="Tarjeta de diez sellos"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+                        <strong id="mtcProgreso">0 de 10 sellos</strong>
+                        <span class="mtc-stat" id="mtcPorcentaje">0%</span>
+                    </div>
+                    <p id="mtcRecompensa" class="mtc-muted"></p>
+                    <div class="mtc-actions"><button type="button" class="btn mtc-secondary" id="mtcSalir">Cerrar sesión</button></div>
+                </div>
+            </div>
+
+            <div class="mtc-grid mtc-hidden" id="mtcZonaPrueba" style="margin-top:1rem">
+                <div class="mtc-card">
+                    <h3>Simular una compra</h3>
+                    <p class="mtc-muted">Ingresá el subtotal de bebidas y combos. Una compra paga sin descuento suma un sello, sin importe mínimo.</p>
+                    <label for="mtcImporte">Subtotal de bebidas / combos ($)</label>
+                    <input id="mtcImporte" type="number" min="1" step="1" placeholder="Ej. 15000">
+                    <label for="mtcMetodo">Medio de pago</label>
+                    <select id="mtcMetodo">
+                        <option value="mercadopago">Mercado Pago (simular pago aprobado)</option>
+                        <option value="transferencia">Transferencia (queda pendiente de validación)</option>
+                    </select>
+                    <label style="display:flex;align-items:center;gap:.5rem;margin-top:.8rem">
+                        <input id="mtcUsarDescuento" type="checkbox" style="width:auto" /> Usar mi descuento del 10%
+                    </label>
+                    <p class="mtc-muted" id="mtcCalculoDescuento">El descuento requiere una recompensa disponible y una compra mínima de $10.000.</p>
+                    <div class="mtc-actions"><button type="button" class="btn" id="mtcCrearCompra">Continuar con compra de prueba</button></div>
+                    <p class="mtc-status" id="mtcCompraEstado" role="status"></p>
+                </div>
+                <div class="mtc-card">
+                    <h3>Mis movimientos</h3>
+                    <ul class="mtc-list" id="mtcHistorial"><li class="mtc-muted">Todavía no hay movimientos.</li></ul>
+                </div>
+            </div>
+
+            <div class="mtc-card mtc-hidden" id="mtcAdmin" style="margin-top:1rem">
+                <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap">
+                    <h3>Panel administrador — demo</h3><span class="mtc-pill">Solo pruebas locales</span>
+                </div>
+                <p class="mtc-muted">Desde acá podés aprobar transferencias simuladas. Este panel no tiene autenticación real.</p>
+                <div id="mtcPendientes"></div>
+                <div class="mtc-actions">
+                    <button type="button" class="btn mtc-secondary" id="mtcReset">Reiniciar todos los datos de prueba</button>
+                </div>
+            </div>
+            <div class="mtc-actions" style="margin-top:1rem">
+                <button type="button" class="btn mtc-secondary" id="mtcMostrarAdmin">Abrir panel administrador de prueba</button>
+            </div>
+        </section>
+
     </main>
 
     <footer>© 2026 Factible Bebidas</footer>
@@ -253,6 +393,16 @@
         // Ejemplo Argentina (celular): 5491112345678. Si lo dejás vacío, WhatsApp te deja elegir el contacto.
         const NUMERO_WHATSAPP = '5491127063086';
         const NOMBRE_NEGOCIO = 'Drink Time';
+
+        // Consulta de alquileres: no agrega un precio al carrito porque se cotiza por WhatsApp.
+        function consultarAlquiler(servicio) {
+            const numero = NUMERO_WHATSAPP.replace(/\\D/g, '');
+            const mensaje = 'Hola, quiero consultar por el alquiler de ' + servicio +
+                '. ¿Me pueden informar el precio, la disponibilidad y las condiciones?';
+            const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensaje);
+            window.open(url, '_blank', 'noopener');
+        }
+
 
         // 1) Las 3 imágenes de la presentación (tamaño: 1200 x 720 px)
         const portada = [
@@ -274,19 +424,47 @@
         ];
         const PRECIO_SKYY = 13500;
         const PRECIO_SMIRNOFF = 13000; // provisorio
-        const conExtras = precioBotella => extras.map(e => ({ ...e, precio: precioBotella + e.precio }));
 
         const bases = [
-            { nombre: 'Skyy', emoji: '', sabores: ['Cosmic', 'Berry', 'Citrus'], vaso: true, acomp: conExtras(PRECIO_SKYY) },
-            { nombre: 'Federico de Alvear', emoji: '', sabores: null, vaso: false, acomp: [
-                { nombre: 'Speed XL 473 cc', precio: 8100, imagen: '' },
-                { nombre: 'Monster 473 cc', precio: 8700, imagen: '' },
-                { nombre: 'Speed Energy 250 cc', precio: 7100, imagen: '' }
-            ]},
-            { nombre: 'Fernet Branca', emoji: '', sabores: null, vaso: false, acomp: [
-                { nombre: 'Coca-Cola 2,25 L', precio: 22900, imagen: 'Fernet Branca + Coca-Cola.png' }
-            ]},
-            { nombre: 'Smirnoff', emoji: '', sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'], vaso: false, hielo: 1500, acomp: conExtras(PRECIO_SMIRNOFF) }
+            {
+                nombre: 'Skyy',
+                emoji: '',
+                sabores: ['Cosmic', 'Berry', 'Citrus'],
+                vaso: true,
+                precioBase: PRECIO_SKYY,
+                acomp: extras
+            },
+            {
+                nombre: 'Federico de Alvear',
+                emoji: '',
+                sabores: null,
+                vaso: false,
+                precioBase: 0,
+                acomp: [
+                    { nombre: 'Speed XL 473 cc', precio: 8100, imagen: '' },
+                    { nombre: 'Monster 473 cc', precio: 8700, imagen: '' },
+                    { nombre: 'Speed Energy 250 cc', precio: 7100, imagen: '' }
+                ]
+            },
+            {
+                nombre: 'Fernet Branca',
+                emoji: '',
+                sabores: null,
+                vaso: false,
+                precioBase: 0,
+                acomp: [
+                    { nombre: 'Coca-Cola 2,25 L', precio: 22900, imagen: 'Fernet Branca + Coca-Cola.png' }
+                ]
+            },
+            {
+                nombre: 'Smirnoff',
+                emoji: '',
+                sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'],
+                vaso: false,
+                hielo: 1500,
+                precioBase: PRECIO_SMIRNOFF,
+                acomp: extras
+            }
         ];
         const imagenVaso = 'vaso.png';
 
@@ -300,10 +478,10 @@
             { emoji: '🍓', nombre: 'Smirnoff Berry', detalle: 'Lata 473 cc', precio: 3400, imagen: 'smirnoff.png' },
             { emoji: '⚡', nombre: 'Monster', detalle: '473 cc', precio: 3400, imagen: 'monster.png' },
             { emoji: '⚡', nombre: 'Speed XL', detalle: '473 cc', precio: 2800, imagen: 'speed.png' },
-            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, imagen: 'speed.png' },
+            { emoji: '⚡', nombre: 'Speed Energy', detalle: '250 cc', precio: 1800, imagen: 'speed250.png' },
             { emoji: '🧃', nombre: 'Baggio multifruta', detalle: '1 L', precio: 2400, imagen: 'baggio.png' },
             { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' },
-            { emoji: '🍇', nombre: 'Sky Berry', detalle: '', precio: 13500, imagen: 'sky.png' }
+            { emoji: '🍇', nombre: 'Hielo', detalle: '', precio: 500, imagen: 'hielo.png' }
         ];
 
         const carrito = [];
@@ -388,7 +566,13 @@
         iniciarAuto();
 
         // ---- 2) Armá tu pedido ----
-        const estado = { base: bases[0], sabor: bases[0].sabores[0], acomp: 0, hielo: 'Con hielo', cant: 1 };
+        const estado = {
+            base: bases[0],
+            sabor: bases[0].sabores[0],
+            cantidadesAcomp: extras.map(() => 0),
+            hielo: 'Con hielo',
+            cant: 1
+        };
 
         function opcion(name, texto, checked, onChange, derecha, clase) {
             const l = document.createElement('label'); l.className = clase;
@@ -407,7 +591,7 @@
             $('opBase').replaceChildren(...bases.map(b => opcion('base', (b.emoji ? b.emoji + ' ' : '') + b.nombre, b === estado.base, () => {
                 estado.base = b;
                 estado.sabor = b.sabores ? b.sabores[0] : null;
-                estado.acomp = 0;
+                estado.cantidadesAcomp = b.acomp.map(() => 0);
                 renderSabor();
                 renderAcomp();
                 renderHielo();
@@ -428,10 +612,56 @@
 
         function renderAcomp() {
             $('pasoAcomp').hidden = !!estado.base.sinAcomp;
-            $('opAcomp').replaceChildren(...estado.base.acomp.map((a, i) => opcion('acomp', a.nombre, i === estado.acomp, () => {
-                estado.acomp = i;
-                actualizar();
-            }, fmt(a.precio), 'op-lista')));
+
+            const controles = estado.base.acomp.map((a, i) => {
+                const fila = document.createElement('div');
+                fila.className = 'op-lista';
+                fila.style.cursor = 'default';
+                fila.style.justifyContent = 'space-between';
+                fila.style.flexWrap = 'wrap';
+
+                const info = document.createElement('div');
+                info.style.flex = '1';
+                info.style.minWidth = '150px';
+
+                const nombre = document.createElement('strong');
+                nombre.textContent = a.nombre;
+
+                const precio = document.createElement('div');
+                precio.className = 'derecha';
+                precio.textContent = fmt(a.precio) + ' c/u';
+
+                info.append(nombre, precio);
+
+                const selector = document.createElement('div');
+                selector.className = 'stepper chico';
+
+                const menos = botonCant('−', 'Quitar una unidad de ' + a.nombre, () => {
+                    if (estado.cantidadesAcomp[i] > 0) {
+                        estado.cantidadesAcomp[i]--;
+                        actualizar();
+                        renderAcomp();
+                    }
+                });
+
+                const cantidad = document.createElement('output');
+                cantidad.textContent = estado.cantidadesAcomp[i];
+                cantidad.setAttribute('aria-live', 'polite');
+
+                const mas = botonCant('+', 'Agregar una unidad de ' + a.nombre, () => {
+                    if (estado.cantidadesAcomp[i] < 99) {
+                        estado.cantidadesAcomp[i]++;
+                        actualizar();
+                        renderAcomp();
+                    }
+                });
+
+                selector.append(menos, cantidad, mas);
+                fila.append(info, selector);
+                return fila;
+            });
+
+            $('opAcomp').replaceChildren(...controles);
         }
 
         function renderHielo() {
@@ -443,35 +673,60 @@
         }
 
         function nombrePedido() {
-            const b = estado.base, a = b.acomp[estado.acomp];
-            const conAcomp = !b.sinAcomp;
-            return (conAcomp ? 'Combo ' : '') + b.nombre + (estado.sabor ? ' ' + estado.sabor : '') +
-                (conAcomp ? ' + ' + a.nombre : '') + ' (' + estado.hielo.toLowerCase() + ')';
+            const b = estado.base;
+            const acompañantes = b.acomp
+                .map((a, i) => ({ ...a, cantidad: estado.cantidadesAcomp[i] }))
+                .filter(a => a.cantidad > 0)
+                .map(a => a.cantidad + 'x ' + a.nombre);
+
+            let nombre = (b.acomp.length > 0 ? 'Combo ' : '') + b.nombre;
+            if (estado.sabor) nombre += ' ' + estado.sabor;
+            if (acompañantes.length > 0) nombre += ' + ' + acompañantes.join(' + ');
+            nombre += ' (' + estado.hielo.toLowerCase() + ')';
+
+            return nombre;
         }
 
-        function precioUnitario() {
-            const b = estado.base, a = b.acomp[estado.acomp];
-            return a.precio + (estado.hielo === 'Con hielo' ? (b.hielo || 0) : 0);
+        // Precio total del pedido armado:
+        // la cantidad de combos multiplica solamente la bebida base;
+        // cada acompañante tiene una cantidad independiente.
+        function precioPedido() {
+            const b = estado.base;
+            let total = (b.precioBase || 0) * estado.cant;
+
+            b.acomp.forEach((a, i) => {
+                total += a.precio * estado.cantidadesAcomp[i];
+            });
+
+            if (estado.hielo === 'Con hielo') {
+                total += (b.hielo || 0) * estado.cant;
+            }
+
+            return total;
         }
 
         function actualizar() {
             $('pasoVaso').hidden = !estado.base.vaso;
             $('cantidad').textContent = estado.cant;
-            $('resumenDetalle').textContent = nombrePedido() + ' · ' + estado.cant + (estado.cant === 1 ? ' unidad' : ' unidades');
-            $('resumenTotal').textContent = fmt(precioUnitario() * estado.cant);
+
+            const detalleCantidad = estado.cant + (estado.cant === 1 ? ' combo' : ' combos');
+            $('resumenDetalle').textContent = nombrePedido() + ' · ' + detalleCantidad;
+            $('resumenTotal').textContent = fmt(precioPedido());
         }
 
         $('cantMenos').addEventListener('click', () => { if (estado.cant > 1) { estado.cant--; actualizar(); } });
         $('cantMas').addEventListener('click', () => { if (estado.cant < 20) { estado.cant++; actualizar(); } });
 
         $('btnAgregarPedido').addEventListener('click', e => {
-            agregarAlCarrito(nombrePedido(), precioUnitario(), estado.cant);
+            const nombre = estado.cant + (estado.cant === 1 ? ' combo: ' : ' combos: ') + nombrePedido();
+            agregarAlCarrito(nombre, precioPedido(), 1);
             const btn = e.currentTarget;
             btn.textContent = '¡Agregado al carrito!';
             setTimeout(() => { btn.textContent = 'Agregar pedido al carrito'; }, 1400);
         });
 
         $('vasoFoto').appendChild(crearFoto({ imagen: imagenVaso, emoji: '🥤', nombre: 'Vaso descartable de 1 litro' }));
+        estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
         renderBase();
         renderSabor();
         renderAcomp();
@@ -643,6 +898,202 @@
         });
 
         renderCarrito();
+
+        // ================= MT CLUB: DEMO LOCAL =================
+        // Esta versión usa localStorage y pagos simulados. No usar en producción.
+        const MTC_KEY = 'mtClubDemo_v1';
+        let mtcCodigoEnviado = false;
+        let mtcUsuarioActual = localStorage.getItem('mtClubDemoUsuario') || '';
+
+        function mtcLeerDatos() {
+            try {
+                const datos = JSON.parse(localStorage.getItem(MTC_KEY) || '{}');
+                if (!datos.usuarios) datos.usuarios = {};
+                if (!datos.pendientes) datos.pendientes = [];
+                if (!datos.movimientos) datos.movimientos = [];
+                return datos;
+            } catch (e) {
+                return { usuarios: {}, pendientes: [], movimientos: [] };
+            }
+        }
+        function mtcGuardarDatos(datos) {
+            localStorage.setItem(MTC_KEY, JSON.stringify(datos));
+        }
+        function mtcNormalizarTelefono(valor) { return valor.replace(/\D/g, ''); }
+        function mtcUsuario() {
+            const datos = mtcLeerDatos();
+            return mtcUsuarioActual ? datos.usuarios[mtcUsuarioActual] : null;
+        }
+        function mtcFormato(valor) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(valor);
+        }
+        function mtcEscapar(texto) {
+            return String(texto).replace(/[&<>'"]/g, function (c) {
+                return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[c];
+            });
+        }
+        function mtcEstado(texto, id) { document.getElementById(id).textContent = texto; }
+        function mtcAgregarSello(usuario, datos, pedidoId) {
+            // El ID del pedido impide acreditar dos veces la misma compra.
+            if (datos.movimientos.some(m => m.pedidoId === pedidoId && m.tipo === 'sello')) return false;
+            usuario.sellos += 1;
+            datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'sello', detalle: 'Sello acreditado por compra', fecha: new Date().toLocaleString('es-AR'), pedidoId: pedidoId });
+            if (usuario.sellos >= 10) {
+                usuario.sellos -= 10;
+                if (!usuario.recompensaActiva) usuario.recompensaActiva = true;
+                else usuario.recompensasEnEspera += 1;
+                datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'recompensa', detalle: 'Tarjeta completada: 10% de descuento desbloqueado', fecha: new Date().toLocaleString('es-AR') });
+                alert('🎉 ¡Felicitaciones!\n\nCompletaste los 10 sellos de MT Club y desbloqueaste un 10% de descuento para tu próxima compra de bebidas.');
+            }
+            return true;
+        }
+        function mtcAprobarCompra(compra, datos) {
+            const usuario = datos.usuarios[compra.telefono];
+            if (!usuario || compra.estado === 'aprobado') return;
+            compra.estado = 'aprobado';
+            if (compra.usaDescuento) {
+                usuario.recompensaActiva = false;
+                datos.movimientos.unshift({ telefono: compra.telefono, tipo: 'descuento', detalle: 'Descuento del 10% utilizado (' + mtcFormato(compra.descuento) + ')', fecha: new Date().toLocaleString('es-AR'), pedidoId: compra.id });
+                if (usuario.recompensasEnEspera > 0) {
+                    usuario.recompensasEnEspera -= 1;
+                    usuario.recompensaActiva = true;
+                }
+                // Las compras con descuento no generan sellos.
+            } else {
+                mtcAgregarSello(usuario, datos, compra.id);
+            }
+            datos.movimientos.unshift({ telefono: compra.telefono, tipo: 'compra', detalle: 'Compra aprobada por ' + mtcFormato(compra.totalFinal) + ' (' + compra.metodo + ')', fecha: new Date().toLocaleString('es-AR'), pedidoId: compra.id });
+            mtcGuardarDatos(datos);
+            mtcRender();
+        }
+        function mtcRender() {
+            const usuario = mtcUsuario();
+            const registro = document.getElementById('mtcRegistro');
+            const cuenta = document.getElementById('mtcCuenta');
+            const zona = document.getElementById('mtcZonaPrueba');
+            if (!usuario) {
+                registro.classList.remove('mtc-hidden');
+                cuenta.classList.add('mtc-hidden');
+                zona.classList.add('mtc-hidden');
+                return;
+            }
+            registro.classList.add('mtc-hidden');
+            cuenta.classList.remove('mtc-hidden');
+            zona.classList.remove('mtc-hidden');
+            document.getElementById('mtcSaludo').textContent = usuario.nombre + ' · ' + mtcUsuarioActual;
+            document.getElementById('mtcProgreso').textContent = usuario.sellos + ' de 10 sellos';
+            document.getElementById('mtcPorcentaje').textContent = (usuario.sellos * 10) + '%';
+            document.getElementById('mtcSellos').innerHTML = Array.from({length:10}, (_,i) => '<div class="mtc-stamp ' + (i < usuario.sellos ? 'filled' : '') + '">' + (i < usuario.sellos ? '✓' : (i+1)) + '</div>').join('');
+            let recompensa = usuario.recompensaActiva ? 'Tenés un descuento del 10% disponible.' : 'Todavía no tenés una recompensa disponible.';
+            if (usuario.recompensasEnEspera > 0) recompensa += ' Recompensas en espera: ' + usuario.recompensasEnEspera + '.';
+            document.getElementById('mtcRecompensa').textContent = recompensa;
+            const movimientos = mtcLeerDatos().movimientos.filter(m => m.telefono === mtcUsuarioActual).slice(0,12);
+            document.getElementById('mtcHistorial').innerHTML = movimientos.length ? movimientos.map(m => '<li><strong>' + mtcEscapar(m.detalle) + '</strong><br><span class="mtc-muted">' + mtcEscapar(m.fecha) + '</span></li>').join('') : '<li class="mtc-muted">Todavía no hay movimientos.</li>';
+            const usar = document.getElementById('mtcUsarDescuento');
+            usar.disabled = !usuario.recompensaActiva;
+            if (!usuario.recompensaActiva) usar.checked = false;
+            mtcRenderAdmin();
+        }
+        function mtcRenderAdmin() {
+            const datos = mtcLeerDatos();
+            const pendientes = datos.pendientes.filter(p => p.estado === 'pendiente');
+            const contenedor = document.getElementById('mtcPendientes');
+            if (!pendientes.length) {
+                contenedor.innerHTML = '<p class="mtc-muted">No hay transferencias pendientes.</p>';
+                return;
+            }
+            contenedor.innerHTML = pendientes.map(p => '<div class="mtc-card" style="margin:.6rem 0"><strong>' + mtcEscapar(p.nombre) + '</strong> · ' + mtcEscapar(p.telefono) + '<br>Pedido ' + mtcEscapar(p.id) + ' · ' + mtcFormato(p.totalFinal) + '<br><span class="mtc-muted">Importe informado: ' + mtcFormato(p.importe) + '</span><div class="mtc-actions"><button type="button" class="btn" data-mtc-aprobar="' + mtcEscapar(p.id) + '">Aprobar transferencia de prueba</button></div></div>').join('');
+            contenedor.querySelectorAll('[data-mtc-aprobar]').forEach(b => b.addEventListener('click', () => {
+                const d = mtcLeerDatos();
+                const compra = d.pendientes.find(x => x.id === b.dataset.mtcAprobar);
+                if (compra && compra.estado === 'pendiente') mtcAprobarCompra(compra, d);
+            }));
+        }
+
+        document.getElementById('mtcEnviarCodigo').addEventListener('click', () => {
+            const nombre = document.getElementById('mtcNombre').value.trim();
+            const telefono = mtcNormalizarTelefono(document.getElementById('mtcTelefono').value);
+            if (!nombre || telefono.length < 8) { mtcEstado('Ingresá un nombre y un teléfono válido.', 'mtcRegistroEstado'); return; }
+            document.getElementById('mtcTelefono').value = telefono;
+            mtcCodigoEnviado = true;
+            document.getElementById('mtcVerificacion').classList.remove('mtc-hidden');
+            mtcEstado('Código de prueba enviado: 123456. No se envió un SMS real.', 'mtcRegistroEstado');
+        });
+        document.getElementById('mtcVerificar').addEventListener('click', () => {
+            const codigo = document.getElementById('mtcCodigo').value.trim();
+            const telefono = mtcNormalizarTelefono(document.getElementById('mtcTelefono').value);
+            const nombre = document.getElementById('mtcNombre').value.trim();
+            if (!mtcCodigoEnviado || codigo !== '123456') { mtcEstado('Código incorrecto. En esta demo utilizá 123456.', 'mtcRegistroEstado'); return; }
+            const datos = mtcLeerDatos();
+            if (!datos.usuarios[telefono]) datos.usuarios[telefono] = { nombre: nombre, sellos: 0, recompensaActiva: false, recompensasEnEspera: 0 };
+            else datos.usuarios[telefono].nombre = nombre || datos.usuarios[telefono].nombre;
+            mtcGuardarDatos(datos);
+            mtcUsuarioActual = telefono;
+            localStorage.setItem('mtClubDemoUsuario', telefono);
+            mtcRender();
+        });
+        document.getElementById('mtcSalir').addEventListener('click', () => {
+            mtcUsuarioActual = '';
+            localStorage.removeItem('mtClubDemoUsuario');
+            mtcRender();
+        });
+        document.getElementById('mtcImporte').addEventListener('input', () => {
+            const importe = Number(document.getElementById('mtcImporte').value) || 0;
+            const usuario = mtcUsuario();
+            const check = document.getElementById('mtcUsarDescuento');
+            const valido = usuario && usuario.recompensaActiva && importe >= 10000 && check.checked;
+            document.getElementById('mtcCalculoDescuento').textContent = check.checked ? (importe < 10000 ? 'El descuento requiere un subtotal mínimo de $10.000.' : (usuario && usuario.recompensaActiva ? 'Descuento de prueba: ' + mtcFormato(importe * .10) + '. Total: ' + mtcFormato(importe * .90) + '.' : 'No tenés una recompensa disponible.')) : 'El descuento requiere una recompensa disponible y una compra mínima de $10.000.';
+        });
+        document.getElementById('mtcUsarDescuento').addEventListener('change', () => document.getElementById('mtcImporte').dispatchEvent(new Event('input')));
+        document.getElementById('mtcCrearCompra').addEventListener('click', () => {
+            const usuario = mtcUsuario();
+            if (!usuario) return;
+            const importe = Number(document.getElementById('mtcImporte').value);
+            const metodo = document.getElementById('mtcMetodo').value;
+            const usaDescuento = document.getElementById('mtcUsarDescuento').checked;
+            if (!Number.isFinite(importe) || importe <= 0) { mtcEstado('Ingresá un importe válido.', 'mtcCompraEstado'); return; }
+            if (usaDescuento && (!usuario.recompensaActiva || importe < 10000)) { mtcEstado('Para usar el descuento necesitás una recompensa disponible y un subtotal de al menos $10.000.', 'mtcCompraEstado'); return; }
+            const datosPrevios = mtcLeerDatos();
+            if (usaDescuento && datosPrevios.pendientes.some(p => p.telefono === mtcUsuarioActual && p.estado === 'pendiente' && p.usaDescuento)) { mtcEstado('Ya tenés una transferencia pendiente que reserva tu descuento. Esperá su validación antes de crear otra compra con recompensa.', 'mtcCompraEstado'); return; }
+            const id = 'DEMO-' + Date.now();
+            const descuento = usaDescuento ? Math.round(importe * .10) : 0;
+            const compra = { id, telefono: mtcUsuarioActual, nombre: usuario.nombre, importe, descuento, totalFinal: importe - descuento, usaDescuento, metodo, estado: metodo === 'transferencia' ? 'pendiente' : 'procesando' };
+            const datos = mtcLeerDatos();
+            if (metodo === 'transferencia') {
+                datos.pendientes.push(compra);
+                datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'pendiente', detalle: 'Transferencia pendiente de validación · ' + mtcFormato(compra.totalFinal), fecha: new Date().toLocaleString('es-AR'), pedidoId: id });
+                mtcGuardarDatos(datos);
+                mtcEstado('Transferencia simulada creada. Abrí el panel administrador y aprobala para acreditar el sello o consumir el descuento.', 'mtcCompraEstado');
+                mtcRender();
+            } else {
+                mtcAprobarCompra(compra, datos);
+                mtcEstado('Pago de Mercado Pago simulado como aprobado. Se actualizó tu tarjeta.', 'mtcCompraEstado');
+            }
+            document.getElementById('mtcUsarDescuento').checked = false;
+            document.getElementById('mtcImporte').value = '';
+            document.getElementById('mtcImporte').dispatchEvent(new Event('input'));
+        });
+        document.getElementById('mtcMostrarAdmin').addEventListener('click', () => {
+            document.getElementById('mtcAdmin').classList.toggle('mtc-hidden');
+            mtcRenderAdmin();
+            document.getElementById('mtcAdmin').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        document.getElementById('mtcReset').addEventListener('click', () => {
+            if (!confirm('¿Seguro que querés borrar todos los datos de prueba de MT Club en este navegador?')) return;
+            localStorage.removeItem(MTC_KEY);
+            localStorage.removeItem('mtClubDemoUsuario');
+            mtcUsuarioActual = '';
+            mtcCodigoEnviado = false;
+            document.getElementById('mtcVerificacion').classList.add('mtc-hidden');
+            document.getElementById('mtcNombre').value = '';
+            document.getElementById('mtcTelefono').value = '';
+            document.getElementById('mtcCodigo').value = '';
+            mtcRender();
+            mtcEstado('Datos de prueba reiniciados.', 'mtcRegistroEstado');
+        });
+        mtcRender();
+        // =============== FIN MT CLUB: DEMO LOCAL ===============
+
     </script>
 </body>
 </html>
