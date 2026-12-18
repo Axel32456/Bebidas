@@ -1,0 +1,1156 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración | MT Bebidas</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --fondo: #14101f;
+            --superficie: #1f1830;
+            --borde: #3a2f55;
+            --texto: #f3eefc;
+            --suave: #b4a8d1;
+            --acento: #ff4f8b;
+            --acento2: #ffd23f;
+            --ok: #2ecc71;
+            --error: #ff5c70;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        header {
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--acento);
+            font-family: Impact, "Arial Black", sans-serif;
+            font-size: clamp(2.3rem, 8vw, 3.5rem);
+            letter-spacing: .04em;
+            text-shadow: 2px 2px 0 var(--acento2);
+        }
+
+        header p {
+            color: var(--suave);
+            margin-bottom: 0;
+        }
+
+        main {
+            width: min(100% - 2rem, 1000px);
+            margin: 2rem auto;
+        }
+
+        .panel {
+            padding: 1.25rem;
+            background: var(--superficie);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: .8rem 0 .3rem;
+            color: var(--suave);
+        }
+
+        input, select {
+            width: 100%;
+            padding: .75rem;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        button {
+            padding: .7rem 1rem;
+            border: 0;
+            border-radius: 8px;
+            background: var(--acento);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-secundario {
+            background: transparent;
+            border: 1px solid var(--borde);
+            color: var(--texto);
+        }
+
+        .btn-aprobar {
+            background: var(--ok);
+            color: #102619;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+            margin-top: 1rem;
+        }
+
+        .estado {
+            min-height: 1.5rem;
+            color: var(--suave);
+            margin-bottom: 0;
+        }
+
+        .estado.error {
+            color: var(--error);
+        }
+
+        .estado.ok {
+            color: var(--ok);
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .compra {
+            padding: 1rem;
+            margin-top: 1rem;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+        }
+
+        .compra h3 {
+            margin: 0 0 .7rem;
+        }
+
+        .compra p {
+            margin: .35rem 0;
+            color: var(--suave);
+            overflow-wrap: anywhere;
+        }
+
+        .compra strong {
+            color: var(--texto);
+        }
+
+        .importe {
+            color: var(--acento2) !important;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .sin-compras {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--suave);
+            border: 1px dashed var(--borde);
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .detalle-pedido {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0,0,0,.15);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+        }
+
+        .detalle-pedido.visible {
+            display: block;
+        }
+
+        .detalle-pedido h4 {
+            margin: 0 0 .8rem;
+            color: var(--acento);
+        }
+
+        .producto-pedido {
+            padding: .6rem 0;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .producto-pedido:last-child {
+            border-bottom: none;
+        }
+
+        .producto-pedido p {
+            margin: .25rem 0;
+        }
+
+        .aclaraciones {
+            display: none;
+            margin-top: 1rem;
+            padding: .8rem;
+            border-left: 3px solid var(--acento2);
+            background: rgba(255,210,63,.06);
+            border-radius: 4px;
+        }
+
+        .detalle-pedido.visible .aclaraciones {
+            display: block;
+        }
+
+        .btn-detalles {
+            margin-top: 1rem;
+            margin-bottom: .8rem;
+            background: transparent;
+            border: 1px solid var(--acento);
+            color: var(--acento);
+            width: 100%;
+        }
+
+        .estado-compra {
+            display: inline-block;
+            padding: .35rem .7rem;
+            margin: .3rem 0 .6rem;
+            border-radius: 20px;
+            font-size: .85rem;
+            font-weight: bold;
+        }
+
+        .estado-aprobada {
+            color: #2ecc71;
+            background: rgba(46,204,113,.12);
+        }
+
+        .estado-rechazada {
+            color: #ff5c70;
+            background: rgba(255,92,112,.12);
+        }
+
+        .estado-cancelada {
+            color: #ffd23f;
+            background: rgba(255,210,63,.12);
+        }
+
+        footer {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--suave);
+            border-top: 1px solid var(--borde);
+        }
+
+        @media (max-width: 500px) {
+            .acciones button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MT BEBIDAS</h1>
+        <p>Panel de administración</p>
+    </header>
+
+    <main>
+
+        <!-- INICIO DE SESIÓN -->
+        <section class="panel" id="panelLogin">
+            <h2>Acceso administrador</h2>
+
+            <label for="adminEmail">Correo electrónico</label>
+            <input
+                type="email"
+                id="adminEmail"
+                autocomplete="username"
+                placeholder="admin@correo.com"
+            >
+
+            <label for="adminPassword">Contraseña</label>
+            <input
+                type="password"
+                id="adminPassword"
+                autocomplete="current-password"
+                placeholder="Tu contraseña"
+            >
+
+            <div class="acciones">
+                <button type="button" id="btnLogin">
+                    Iniciar sesión
+                </button>
+            </div>
+
+            <p class="estado" id="estadoLogin" role="status"></p>
+        </section>
+
+
+        <!-- PANEL PRINCIPAL -->
+        <section id="panelAdmin" class="oculto">
+
+            <div class="panel">
+                <div class="barra">
+                    <div>
+                        <h2>Administración</h2>
+                        <p class="estado" id="adminIdentidad"></p>
+                    </div>
+
+                    <button type="button" class="btn-secundario" id="btnSalir">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </div>
+
+
+            <!-- COMPRAS PENDIENTES -->
+            <div class="panel">
+
+                <div class="barra">
+                    <h2>Compras pendientes</h2>
+
+                    <button type="button" id="btnActualizar">
+                        Actualizar
+                    </button>
+                </div>
+
+                <p class="estado" id="estadoCompras" role="status"></p>
+
+                <div id="listaCompras"></div>
+
+            </div>
+
+
+            <!-- HISTORIAL DE COMPRAS -->
+            <div class="panel">
+
+                <div class="barra">
+                    <h2>Historial de compras</h2>
+
+                    <button type="button" id="btnActualizarHistorial">
+                        Cargar historial
+                    </button>
+                </div>
+
+                <label for="filtroHistorial">
+                    Filtrar compras
+                </label>
+
+                <select id="filtroHistorial">
+                    <option value="todas">Todas las compras</option>
+                    <option value="aprobada">Aprobadas</option>
+                    <option value="rechazada">Rechazadas</option>
+                    <option value="cancelada">Canceladas</option>
+                </select>
+
+                <p class="estado" id="estadoHistorial" role="status"></p>
+
+                <div id="listaHistorial"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 MT Bebidas · Administración
+    </footer>
+
+
+    <script>
+        // =====================================
+        // CONEXIÓN CON SUPABASE
+        // =====================================
+
+        const SUPABASE_URL =
+            'https://inopyaiisruyqdlhibkt.supabase.co';
+
+        const SUPABASE_PUBLISHABLE_KEY =
+            'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+
+        // =====================================
+        // ELEMENTOS
+        // =====================================
+
+        const $ = id => document.getElementById(id);
+
+        const panelLogin = $('panelLogin');
+        const panelAdmin = $('panelAdmin');
+
+        const listaCompras = $('listaCompras');
+        const listaHistorial = $('listaHistorial');
+
+        let comprasHistorial = [];
+
+
+        // =====================================
+        // MENSAJES
+        // =====================================
+
+        function mostrarEstado(id, texto, tipo = '') {
+            const elemento = $(id);
+
+            elemento.textContent = texto;
+            elemento.className = 'estado ' + tipo;
+        }
+
+
+        // =====================================
+        // INICIAR SESIÓN
+        // =====================================
+
+        async function iniciarSesion() {
+            const email = $('adminEmail').value.trim();
+            const password = $('adminPassword').value;
+
+            if (!email || !password) {
+                mostrarEstado(
+                    'estadoLogin',
+                    'Ingresá tu correo y contraseña.',
+                    'error'
+                );
+                return;
+            }
+
+            const boton = $('btnLogin');
+
+            boton.disabled = true;
+            boton.textContent = 'Ingresando...';
+
+            mostrarEstado('estadoLogin', 'Verificando acceso...');
+
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) throw error;
+
+                const { data: esAdmin, error: adminError } =
+                    await supabaseClient.rpc('es_administrador');
+
+                if (adminError) throw adminError;
+
+                if (!esAdmin) {
+                    await supabaseClient.auth.signOut();
+
+                    throw new Error(
+                        'Tu usuario no tiene permisos de administrador.'
+                    );
+                }
+
+                $('adminIdentidad').textContent = email;
+
+                panelLogin.classList.add('oculto');
+                panelAdmin.classList.remove('oculto');
+
+                mostrarEstado('estadoLogin', '');
+
+                await cargarCompras();
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoLogin',
+                    error.message || 'No se pudo iniciar sesión.',
+                    'error'
+                );
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Iniciar sesión';
+            }
+        }
+
+
+        // =====================================
+        // CERRAR SESIÓN
+        // =====================================
+
+        async function cerrarSesion() {
+            const { error } = await supabaseClient.auth.signOut();
+
+            if (error) {
+                console.error(error);
+                mostrarEstado(
+                    'estadoCompras',
+                    'No se pudo cerrar la sesión.',
+                    'error'
+                );
+                return;
+            }
+
+            panelAdmin.classList.add('oculto');
+            panelLogin.classList.remove('oculto');
+
+            $('adminPassword').value = '';
+
+            listaCompras.replaceChildren();
+            listaHistorial.replaceChildren();
+
+            comprasHistorial = [];
+
+            mostrarEstado('estadoLogin', 'Sesión cerrada.', 'ok');
+        }
+
+
+        // =====================================
+        // CARGAR COMPRAS PENDIENTES
+        // =====================================
+
+        async function cargarCompras() {
+            const boton = $('btnActualizar');
+
+            boton.disabled = true;
+            boton.textContent = 'Actualizando...';
+
+            listaCompras.replaceChildren();
+
+            mostrarEstado(
+                'estadoCompras',
+                'Buscando compras pendientes...'
+            );
+
+            try {
+                const { data, error } =
+                    await supabaseClient.rpc(
+                        'listar_compras_pendientes'
+                    );
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    listaCompras.innerHTML =
+                        '<div class="sin-compras">' +
+                        'No hay compras pendientes.' +
+                        '</div>';
+
+                    mostrarEstado(
+                        'estadoCompras',
+                        'Consulta finalizada.',
+                        'ok'
+                    );
+
+                    return;
+                }
+
+                data.forEach(compra => {
+                    listaCompras.appendChild(
+                        crearTarjetaCompra(compra)
+                    );
+                });
+
+                mostrarEstado(
+                    'estadoCompras',
+                    data.length + ' compra(s) pendiente(s).',
+                    'ok'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoCompras',
+                    error.message || 'No se pudieron cargar las compras.',
+                    'error'
+                );
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Actualizar';
+            }
+        }
+
+
+        // =====================================
+        // CREAR TARJETA DE COMPRA PENDIENTE
+        // =====================================
+
+        function crearTarjetaCompra(compra) {
+            const tarjeta = document.createElement('article');
+            tarjeta.className = 'compra';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = 'Compra pendiente';
+
+            const cliente = document.createElement('p');
+            cliente.textContent = 'Cliente: ' + (compra.cliente || '');
+
+            const telefono = document.createElement('p');
+            telefono.textContent = 'Teléfono: ' + (compra.telefono || '');
+
+            const tipo = document.createElement('p');
+            tipo.textContent = 'Tipo: ' + (compra.tipo_compra || '');
+
+            const medio = document.createElement('p');
+            medio.textContent = 'Medio de pago: ' +
+                formatearMedioPago(compra.medio_pago);
+
+            const fecha = document.createElement('p');
+            fecha.textContent = 'Fecha: ' + formatearFecha(compra.fecha_compra);
+
+            const detalle = crearDetallePedido(compra);
+
+            const botonDetalles = crearBotonDetalles(detalle);
+
+            const importe = document.createElement('p');
+            importe.className = 'importe';
+            importe.textContent = 'Total: ' +
+                formatearPrecio(compra.importe);
+
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'btn-aprobar';
+            boton.textContent = 'Aprobar compra';
+
+            boton.addEventListener('click', () => {
+                aprobarCompra(compra.id, boton);
+            });
+
+            tarjeta.append(
+                titulo,
+                cliente,
+                telefono,
+                tipo,
+                medio,
+                fecha,
+                importe,
+                botonDetalles,
+                detalle,
+                boton
+            );
+
+            return tarjeta;
+        }
+
+
+        // =====================================
+        // CARGAR HISTORIAL DE COMPRAS
+        // =====================================
+
+        async function cargarHistorial() {
+            const boton = $('btnActualizarHistorial');
+
+            boton.disabled = true;
+            boton.textContent = 'Cargando...';
+
+            listaHistorial.replaceChildren();
+
+            mostrarEstado(
+                'estadoHistorial',
+                'Buscando historial de compras...'
+            );
+
+            try {
+                const { data, error } =
+                    await supabaseClient.rpc(
+                        'listar_historial_compras'
+                    );
+
+                if (error) throw error;
+
+                comprasHistorial = Array.isArray(data) ? data : [];
+
+                mostrarHistorialFiltrado();
+
+                mostrarEstado(
+                    'estadoHistorial',
+                    comprasHistorial.length +
+                    ' compra(s) en el historial.',
+                    'ok'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoHistorial',
+                    error.message || 'No se pudo cargar el historial.',
+                    'error'
+                );
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Actualizar historial';
+            }
+        }
+
+
+        // =====================================
+        // FILTRAR HISTORIAL
+        // =====================================
+
+        function mostrarHistorialFiltrado() {
+            const filtro = $('filtroHistorial').value;
+
+            listaHistorial.replaceChildren();
+
+            let comprasFiltradas = comprasHistorial;
+
+            if (filtro !== 'todas') {
+                comprasFiltradas = comprasHistorial.filter(compra => {
+                    return compra.estado === filtro;
+                });
+            }
+
+            if (comprasFiltradas.length === 0) {
+                const mensaje = document.createElement('div');
+                mensaje.className = 'sin-compras';
+                mensaje.textContent = 'No hay compras para mostrar con este filtro.';
+
+                listaHistorial.appendChild(mensaje);
+                return;
+            }
+
+            comprasFiltradas.forEach(compra => {
+                listaHistorial.appendChild(
+                    crearTarjetaHistorial(compra)
+                );
+            });
+        }
+
+
+        // =====================================
+        // CREAR TARJETA DEL HISTORIAL
+        // =====================================
+
+        function crearTarjetaHistorial(compra) {
+            const tarjeta = document.createElement('article');
+            tarjeta.className = 'compra';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = 'Compra';
+
+            const estado = document.createElement('span');
+            estado.className = 'estado-compra estado-' + compra.estado;
+            estado.textContent = formatearEstadoCompra(compra.estado);
+
+            const cliente = document.createElement('p');
+            cliente.textContent = 'Cliente: ' + (compra.cliente || '');
+
+            const telefono = document.createElement('p');
+            telefono.textContent = 'Teléfono: ' + (compra.telefono || '');
+
+            const tipo = document.createElement('p');
+            tipo.textContent = 'Tipo: ' + (compra.tipo_compra || '');
+
+            const medio = document.createElement('p');
+            medio.textContent = 'Medio de pago: ' +
+                formatearMedioPago(compra.medio_pago);
+
+            const fecha = document.createElement('p');
+            fecha.textContent = 'Fecha de compra: ' +
+                formatearFecha(compra.fecha_compra);
+
+            const fechaAprobacion = document.createElement('p');
+
+            if (compra.fecha_aprobacion) {
+                fechaAprobacion.textContent = 'Fecha de aprobación: ' +
+                    formatearFecha(compra.fecha_aprobacion);
+            }
+
+            const importe = document.createElement('p');
+            importe.className = 'importe';
+            importe.textContent = 'Total: ' +
+                formatearPrecio(compra.importe);
+
+            const detalle = crearDetallePedido(compra);
+
+            const botonDetalles = crearBotonDetalles(detalle);
+
+            tarjeta.append(
+                titulo,
+                estado,
+                cliente,
+                telefono,
+                tipo,
+                medio,
+                fecha
+            );
+
+            if (compra.fecha_aprobacion) {
+                tarjeta.appendChild(fechaAprobacion);
+            }
+
+            tarjeta.append(
+                importe,
+                botonDetalles,
+                detalle
+            );
+
+            return tarjeta;
+        }
+
+
+        // =====================================
+        // CREAR DETALLES DEL PEDIDO
+        // =====================================
+
+        function crearDetallePedido(compra) {
+            const detalle = document.createElement('div');
+            detalle.className = 'detalle-pedido';
+
+            const direccion = document.createElement('p');
+            direccion.textContent = 'Dirección de entrega: ' +
+                (compra.direccion_entrega || 'No especificada');
+
+            const tituloDetalle = document.createElement('h4');
+            tituloDetalle.textContent = 'Productos del pedido';
+
+            detalle.append(
+                direccion,
+                tituloDetalle
+            );
+
+            const productos = Array.isArray(compra.detalle_pedido)
+                ? compra.detalle_pedido
+                : [];
+
+            if (productos.length === 0) {
+                const sinProductos = document.createElement('p');
+                sinProductos.textContent = 'No hay productos registrados.';
+                detalle.appendChild(sinProductos);
+
+            } else {
+                productos.forEach(producto => {
+                    const elemento = document.createElement('div');
+                    elemento.className = 'producto-pedido';
+
+                    const nombre = document.createElement('p');
+                    nombre.innerHTML = '<strong>' +
+                        escaparHTML(producto.nombre || 'Producto') +
+                        '</strong>';
+
+                    const cantidad = document.createElement('p');
+                    cantidad.textContent = 'Cantidad: ' +
+                        (producto.cantidad || 0);
+
+                    const precio = document.createElement('p');
+
+                    const cantidadNumerica = Number(producto.cantidad);
+                    const subtotalNumerico = Number(producto.subtotal);
+
+                    const precioUnitario = Number(producto.precio_unitario) ||
+                        (cantidadNumerica > 0
+                            ? subtotalNumerico / cantidadNumerica
+                            : 0);
+
+                    precio.textContent = 'Precio unitario: ' +
+                        formatearPrecio(precioUnitario);
+
+                    const subtotal = document.createElement('p');
+                    subtotal.textContent = 'Subtotal: ' +
+                        formatearPrecio(producto.subtotal);
+
+                    elemento.append(
+                        nombre,
+                        cantidad,
+                        precio,
+                        subtotal
+                    );
+
+                    detalle.appendChild(elemento);
+                });
+            }
+
+            const aclaraciones = document.createElement('div');
+            aclaraciones.className = 'aclaraciones';
+
+            const tituloAclaraciones = document.createElement('strong');
+            tituloAclaraciones.textContent = 'Aclaraciones: ';
+
+            aclaraciones.append(
+                tituloAclaraciones,
+                document.createTextNode(
+                    compra.aclaraciones || 'Sin aclaraciones.'
+                )
+            );
+
+            detalle.appendChild(aclaraciones);
+
+            return detalle;
+        }
+
+
+        // =====================================
+        // BOTÓN PARA VER U OCULTAR DETALLES
+        // =====================================
+
+        function crearBotonDetalles(detalle) {
+            const botonDetalles = document.createElement('button');
+
+            botonDetalles.type = 'button';
+            botonDetalles.className = 'btn-detalles';
+            botonDetalles.textContent = 'Ver detalles del pedido';
+
+            botonDetalles.addEventListener('click', () => {
+                const estaVisible = detalle.classList.toggle('visible');
+
+                botonDetalles.textContent = estaVisible
+                    ? 'Ocultar detalles'
+                    : 'Ver detalles del pedido';
+            });
+
+            return botonDetalles;
+        }
+
+
+        // =====================================
+        // FORMATEAR MEDIO DE PAGO
+        // =====================================
+
+        function formatearMedioPago(medio) {
+            if (medio === 'mercado_pago') {
+                return 'Mercado Pago';
+            }
+
+            if (medio === 'transferencia') {
+                return 'Transferencia';
+            }
+
+            return medio || '';
+        }
+
+
+        // =====================================
+        // FORMATEAR ESTADO DE COMPRA
+        // =====================================
+
+        function formatearEstadoCompra(estado) {
+            if (estado === 'aprobada') {
+                return 'Aprobada';
+            }
+
+            if (estado === 'rechazada') {
+                return 'Rechazada';
+            }
+
+            if (estado === 'cancelada') {
+                return 'Cancelada';
+            }
+
+            return estado || '';
+        }
+
+
+        // =====================================
+        // ESCAPAR TEXTO HTML
+        // =====================================
+
+        function escaparHTML(texto) {
+            return String(texto).replace(/[&<>"']/g, caracter => {
+                const caracteres = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+
+                return caracteres[caracter];
+            });
+        }
+
+
+        // =====================================
+        // APROBAR COMPRA
+        // =====================================
+
+        async function aprobarCompra(compraId, boton) {
+            const confirmar = window.confirm(
+                '¿Estás seguro de que querés aprobar esta compra?'
+            );
+
+            if (!confirmar) return;
+
+            boton.disabled = true;
+            boton.textContent = 'Aprobando...';
+
+            try {
+                const { error } =
+                    await supabaseClient.rpc(
+                        'aprobar_compra_admin',
+                        {
+                            p_compra_id: compraId
+                        }
+                    );
+
+                if (error) throw error;
+
+                mostrarEstado(
+                    'estadoCompras',
+                    'Compra aprobada correctamente.',
+                    'ok'
+                );
+
+                await cargarCompras();
+
+                if (comprasHistorial.length > 0) {
+                    await cargarHistorial();
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoCompras',
+                    error.message || 'No se pudo aprobar la compra.',
+                    'error'
+                );
+
+                boton.disabled = false;
+                boton.textContent = 'Aprobar compra';
+            }
+        }
+
+
+        // =====================================
+        // FORMATO DE DATOS
+        // =====================================
+
+        function formatearPrecio(valor) {
+            return '$' + Number(valor || 0).toLocaleString('es-AR');
+        }
+
+        function formatearFecha(valor) {
+            if (!valor) return 'Sin fecha';
+
+            const fecha = new Date(valor);
+
+            if (Number.isNaN(fecha.getTime())) {
+                return 'Fecha no disponible';
+            }
+
+            return fecha.toLocaleString('es-AR', {
+                hourCycle: 'h23'
+            });
+        }
+
+
+        // =====================================
+        // EVENTOS
+        // =====================================
+
+        $('btnLogin').addEventListener(
+            'click',
+            iniciarSesion
+        );
+
+        $('adminPassword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                iniciarSesion();
+            }
+        });
+
+        $('btnSalir').addEventListener(
+            'click',
+            cerrarSesion
+        );
+
+        $('btnActualizar').addEventListener(
+            'click',
+            cargarCompras
+        );
+
+        $('btnActualizarHistorial').addEventListener(
+            'click',
+            cargarHistorial
+        );
+
+        $('filtroHistorial').addEventListener(
+            'change',
+            mostrarHistorialFiltrado
+        );
+
+
+        // =====================================
+        // RECUPERAR SESIÓN EXISTENTE
+        // =====================================
+
+        async function comprobarSesion() {
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.getSession();
+
+                if (error) throw error;
+
+                const sesion = data.session;
+
+                if (!sesion) return;
+
+                const { data: esAdmin, error: adminError } =
+                    await supabaseClient.rpc('es_administrador');
+
+                if (adminError) throw adminError;
+
+                if (!esAdmin) {
+                    await supabaseClient.auth.signOut();
+                    return;
+                }
+
+                $('adminIdentidad').textContent =
+                    sesion.user.email || '';
+
+                panelLogin.classList.add('oculto');
+                panelAdmin.classList.remove('oculto');
+
+                await cargarCompras();
+
+            } catch (error) {
+                console.error(
+                    'Error al recuperar la sesión:',
+                    error
+                );
+            }
+        }
+
+        comprobarSesion();
+
+    </script>
+
+</body>
+</html>
