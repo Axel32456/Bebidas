@@ -373,7 +373,7 @@
         // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
 
         const NUMERO_WHATSAPP = '5491127063086';
-        const NOMBRE_NEGOCIO = 'Drink Time';
+        const NOMBRE_NEGOCIO = 'mtbebidas';
 
         // Consulta de alquileres
         function consultarAlquiler(servicio) {
@@ -1015,34 +1015,6 @@
 
         // ---- Registrar pedido en Supabase y enviar por WhatsApp ----
 
-        const codigosUsados = (() => {
-            try {
-                return new Set(JSON.parse(localStorage.getItem('codigosPedido') || '[]'));
-            } catch (e) {
-                return new Set();
-            }
-        })();
-
-        function nuevoCodigo() {
-            if (codigosUsados.size >= 9000) codigosUsados.clear();
-
-            let c;
-
-            do {
-                c = 1000 + Math.floor(Math.random() * 9000);
-            } while (codigosUsados.has(c));
-
-            codigosUsados.add(c);
-
-            try {
-                localStorage.setItem('codigosPedido', JSON.stringify([...codigosUsados]));
-            } catch (e) {
-                /* sin almacenamiento */
-            }
-
-            return String(c);
-        }
-
         let envioActual = null;
         let enviandoPedido = false;
 
@@ -1063,7 +1035,8 @@
                 ? 'Mercado Pago'
                 : 'Transferencia';
 
-            let msg = '*Nuevo pedido #' + codigo + ' - ' + NOMBRE_NEGOCIO + '*\n\n' +
+            let msg = '*Nuevo pedido - ' + NOMBRE_NEGOCIO + '*\n\n' +
+                '*Código de pedido: ' + codigo + '*\n\n' +
                 'Nombre: ' + nombre + '\n' +
                 'Teléfono: ' + telefono + '\n' +
                 'Entrega: ' + direccion + '\n' +
@@ -1141,7 +1114,7 @@
             if (!envioActual || envioActual.firma !== firma) {
                 envioActual = {
                     firma,
-                    codigo: nuevoCodigo(),
+                    codigo: null,
                     compraId: null
                 };
             }
@@ -1174,17 +1147,18 @@
 
                     if (error) throw error;
 
-                    if (!data) {
-                        throw new Error('Supabase no devolvió el identificador del pedido.');
+                    if (!data || !data.id || !data.codigo) {
+                        throw new Error('Supabase no devolvió los datos del pedido.');
                     }
 
-                    envioActual.compraId = data;
+                    envioActual.compraId = data.id;
+                    envioActual.codigo = data.codigo;
                 }
 
                 const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
 
                 const mensaje = armarMensaje(
-                    envioActual.compraId,
+                    envioActual.codigo,
                     nombre,
                     telefono,
                     direccion,
@@ -1204,8 +1178,8 @@
                 }
 
                 avisoPedido(
-                    'Pedido #' + envioActual.compraId +
-                    ': registrado en Supabase como pendiente. Ahora enviá el mensaje por WhatsApp.',
+                    'Pedido registrado correctamente. Tu código de pedido es ' +
+                    envioActual.codigo + '. Ahora enviá el mensaje por WhatsApp.',
                     false
                 );
 

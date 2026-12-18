@@ -33,7 +33,7 @@
             font-family: "Trebuchet MS", "Segoe UI", sans-serif;
         }
 
-        button, input, select {
+        button, input, select, textarea {
             font: inherit;
         }
 
@@ -80,13 +80,18 @@
             color: var(--suave);
         }
 
-        input, select {
+        input, select, textarea {
             width: 100%;
             padding: .75rem;
             border: 1px solid var(--borde);
             border-radius: 8px;
             background: var(--fondo);
             color: var(--texto);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
         }
 
         button {
@@ -117,6 +122,11 @@
         .btn-aprobar {
             background: var(--ok);
             color: #102619;
+        }
+
+        .btn-rechazar {
+            background: var(--error);
+            color: white;
         }
 
         .acciones {
@@ -150,6 +160,45 @@
             align-items: center;
             gap: 1rem;
             flex-wrap: wrap;
+        }
+
+        /* ESTADÍSTICAS */
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tarjeta-estadistica {
+            padding: 1.2rem;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+        }
+
+        .tarjeta-estadistica p {
+            margin: 0 0 .7rem;
+            color: var(--suave);
+        }
+
+        .tarjeta-estadistica strong {
+            display: block;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            overflow-wrap: anywhere;
+        }
+
+        .estadistica-ingresos strong {
+            color: var(--acento2);
+        }
+
+        .estadistica-aprobados strong {
+            color: var(--ok);
+        }
+
+        .estadistica-rechazados strong {
+            color: var(--error);
         }
 
         .compra {
@@ -242,6 +291,33 @@
             width: 100%;
         }
 
+        .formulario-rechazo {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,92,112,.06);
+            border: 1px solid rgba(255,92,112,.3);
+            border-radius: 10px;
+        }
+
+        .formulario-rechazo.visible {
+            display: block;
+        }
+
+        .formulario-rechazo label {
+            color: var(--error);
+            margin-top: 0;
+        }
+
+        .motivo-historial {
+            margin: .8rem 0;
+            padding: .8rem;
+            border-left: 3px solid var(--error);
+            background: rgba(255,92,112,.08);
+            border-radius: 4px;
+            color: var(--texto) !important;
+        }
+
         .estado-compra {
             display: inline-block;
             padding: .35rem .7rem;
@@ -276,6 +352,10 @@
         @media (max-width: 500px) {
             .acciones button {
                 width: 100%;
+            }
+
+            .estadisticas {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -334,6 +414,46 @@
                         Cerrar sesión
                     </button>
                 </div>
+            </div>
+
+
+            <!-- ESTADÍSTICAS DEL NEGOCIO -->
+            <div class="panel">
+
+                <div class="barra">
+                    <h2>Estadísticas del negocio</h2>
+
+                    <button type="button" id="btnActualizarEstadisticas">
+                        Actualizar
+                    </button>
+                </div>
+
+                <p class="estado" id="estadoEstadisticas"></p>
+
+                <div class="estadisticas">
+
+                    <div class="tarjeta-estadistica">
+                        <p>Pedidos registrados</p>
+                        <strong id="totalVentas">0</strong>
+                    </div>
+
+                    <div class="tarjeta-estadistica estadistica-ingresos">
+                        <p>Ingresos</p>
+                        <strong id="totalIngresos">$0</strong>
+                    </div>
+
+                    <div class="tarjeta-estadistica estadistica-aprobados">
+                        <p>Pedidos aprobados</p>
+                        <strong id="totalAprobados">0</strong>
+                    </div>
+
+                    <div class="tarjeta-estadistica estadistica-rechazados">
+                        <p>Pedidos rechazados</p>
+                        <strong id="totalRechazados">0</strong>
+                    </div>
+
+                </div>
+
             </div>
 
 
@@ -422,6 +542,7 @@
         const listaHistorial = $('listaHistorial');
 
         let comprasHistorial = [];
+        let historialCargado = false;
 
 
         // =====================================
@@ -433,6 +554,63 @@
 
             elemento.textContent = texto;
             elemento.className = 'estado ' + tipo;
+        }
+
+
+        // =====================================
+        // ESTADÍSTICAS DEL NEGOCIO
+        // =====================================
+
+        async function cargarEstadisticas() {
+            const boton = $('btnActualizarEstadisticas');
+
+            boton.disabled = true;
+            boton.textContent = 'Actualizando...';
+
+            mostrarEstado(
+                'estadoEstadisticas',
+                'Consultando estadísticas...'
+            );
+
+            try {
+                const { data, error } =
+                    await supabaseClient.rpc(
+                        'obtener_estadisticas_admin'
+                    );
+
+                if (error) throw error;
+
+                $('totalVentas').textContent =
+                    Number(data.cantidad_ventas || 0).toLocaleString('es-AR');
+
+                $('totalIngresos').textContent =
+                    formatearPrecio(data.ingresos);
+
+                $('totalAprobados').textContent =
+                    Number(data.pedidos_aprobados || 0).toLocaleString('es-AR');
+
+                $('totalRechazados').textContent =
+                    Number(data.pedidos_rechazados || 0).toLocaleString('es-AR');
+
+                mostrarEstado(
+                    'estadoEstadisticas',
+                    'Estadísticas actualizadas correctamente.',
+                    'ok'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoEstadisticas',
+                    error.message || 'No se pudieron cargar las estadísticas.',
+                    'error'
+                );
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Actualizar';
+            }
         }
 
 
@@ -489,7 +667,10 @@
 
                 mostrarEstado('estadoLogin', '');
 
-                await cargarCompras();
+                await Promise.all([
+                    cargarCompras(),
+                    cargarEstadisticas()
+                ]);
 
             } catch (error) {
                 console.error(error);
@@ -533,6 +714,12 @@
             listaHistorial.replaceChildren();
 
             comprasHistorial = [];
+            historialCargado = false;
+
+            $('totalVentas').textContent = '0';
+            $('totalIngresos').textContent = '$0';
+            $('totalAprobados').textContent = '0';
+            $('totalRechazados').textContent = '0';
 
             mostrarEstado('estadoLogin', 'Sesión cerrada.', 'ok');
         }
@@ -642,14 +829,81 @@
             importe.textContent = 'Total: ' +
                 formatearPrecio(compra.importe);
 
-            const boton = document.createElement('button');
-            boton.type = 'button';
-            boton.className = 'btn-aprobar';
-            boton.textContent = 'Aprobar compra';
+            const botonAprobar = document.createElement('button');
+            botonAprobar.type = 'button';
+            botonAprobar.className = 'btn-aprobar';
+            botonAprobar.textContent = 'Aprobar compra';
 
-            boton.addEventListener('click', () => {
-                aprobarCompra(compra.id, boton);
+            botonAprobar.addEventListener('click', () => {
+                aprobarCompra(compra.id, botonAprobar);
             });
+
+
+            // BOTÓN RECHAZAR
+
+            const botonRechazar = document.createElement('button');
+            botonRechazar.type = 'button';
+            botonRechazar.className = 'btn-rechazar';
+            botonRechazar.textContent = 'Rechazar compra';
+
+            // FORMULARIO PARA EL MOTIVO
+
+            const formularioRechazo = document.createElement('div');
+            formularioRechazo.className = 'formulario-rechazo';
+
+            const etiquetaMotivo = document.createElement('label');
+            etiquetaMotivo.textContent = 'Motivo del rechazo';
+            etiquetaMotivo.htmlFor = 'motivo-' + compra.id;
+
+            const campoMotivo = document.createElement('textarea');
+            campoMotivo.id = 'motivo-' + compra.id;
+            campoMotivo.maxLength = 500;
+            campoMotivo.placeholder =
+                'Escribí el motivo por el que rechazás esta compra...';
+
+            const accionesRechazo = document.createElement('div');
+            accionesRechazo.className = 'acciones';
+
+            const botonConfirmarRechazo = document.createElement('button');
+            botonConfirmarRechazo.type = 'button';
+            botonConfirmarRechazo.className = 'btn-rechazar';
+            botonConfirmarRechazo.textContent = 'Confirmar rechazo';
+
+            const botonCancelarRechazo = document.createElement('button');
+            botonCancelarRechazo.type = 'button';
+            botonCancelarRechazo.className = 'btn-secundario';
+            botonCancelarRechazo.textContent = 'Cancelar';
+
+            botonRechazar.addEventListener('click', () => {
+                formularioRechazo.classList.add('visible');
+                botonRechazar.classList.add('oculto');
+                campoMotivo.focus();
+            });
+
+            botonCancelarRechazo.addEventListener('click', () => {
+                formularioRechazo.classList.remove('visible');
+                botonRechazar.classList.remove('oculto');
+                campoMotivo.value = '';
+            });
+
+            botonConfirmarRechazo.addEventListener('click', () => {
+                rechazarCompra(
+                    compra.id,
+                    campoMotivo.value,
+                    botonConfirmarRechazo
+                );
+            });
+
+            accionesRechazo.append(
+                botonConfirmarRechazo,
+                botonCancelarRechazo
+            );
+
+            formularioRechazo.append(
+                etiquetaMotivo,
+                campoMotivo,
+                accionesRechazo
+            );
 
             tarjeta.append(
                 titulo,
@@ -661,10 +915,88 @@
                 importe,
                 botonDetalles,
                 detalle,
-                boton
+                botonAprobar,
+                botonRechazar,
+                formularioRechazo
             );
 
             return tarjeta;
+        }
+
+
+        // =====================================
+        // RECHAZAR COMPRA
+        // =====================================
+
+        async function rechazarCompra(compraId, motivo, boton) {
+            motivo = motivo.trim();
+
+            if (!motivo) {
+                mostrarEstado(
+                    'estadoCompras',
+                    'Tenés que ingresar un motivo para rechazar la compra.',
+                    'error'
+                );
+                return;
+            }
+
+            if (motivo.length > 500) {
+                mostrarEstado(
+                    'estadoCompras',
+                    'El motivo no puede superar los 500 caracteres.',
+                    'error'
+                );
+                return;
+            }
+
+            const confirmar = window.confirm(
+                '¿Estás seguro de que querés rechazar esta compra?'
+            );
+
+            if (!confirmar) return;
+
+            boton.disabled = true;
+            boton.textContent = 'Rechazando...';
+
+            try {
+                const { error } =
+                    await supabaseClient.rpc(
+                        'rechazar_compra_admin',
+                        {
+                            p_compra_id: compraId,
+                            p_motivo: motivo
+                        }
+                    );
+
+                if (error) throw error;
+
+                mostrarEstado(
+                    'estadoCompras',
+                    'Compra rechazada correctamente.',
+                    'ok'
+                );
+
+                await Promise.all([
+                    cargarCompras(),
+                    cargarEstadisticas()
+                ]);
+
+                if (historialCargado) {
+                    await cargarHistorial();
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarEstado(
+                    'estadoCompras',
+                    error.message || 'No se pudo rechazar la compra.',
+                    'error'
+                );
+
+                boton.disabled = false;
+                boton.textContent = 'Confirmar rechazo';
+            }
         }
 
 
@@ -694,6 +1026,7 @@
                 if (error) throw error;
 
                 comprasHistorial = Array.isArray(data) ? data : [];
+                historialCargado = true;
 
                 mostrarHistorialFiltrado();
 
@@ -814,6 +1147,25 @@
 
             if (compra.fecha_aprobacion) {
                 tarjeta.appendChild(fechaAprobacion);
+            }
+
+            // MOSTRAR MOTIVO SI LA COMPRA FUE RECHAZADA
+
+            if (compra.estado === 'rechazada') {
+                const motivo = document.createElement('p');
+                motivo.className = 'motivo-historial';
+
+                const tituloMotivo = document.createElement('strong');
+                tituloMotivo.textContent = 'Motivo del rechazo: ';
+
+                motivo.append(
+                    tituloMotivo,
+                    document.createTextNode(
+                        compra.motivo_rechazo || 'No especificado'
+                    )
+                );
+
+                tarjeta.appendChild(motivo);
             }
 
             tarjeta.append(
@@ -1027,9 +1379,12 @@
                     'ok'
                 );
 
-                await cargarCompras();
+                await Promise.all([
+                    cargarCompras(),
+                    cargarEstadisticas()
+                ]);
 
-                if (comprasHistorial.length > 0) {
+                if (historialCargado) {
                     await cargarHistorial();
                 }
 
@@ -1101,6 +1456,11 @@
             cargarHistorial
         );
 
+        $('btnActualizarEstadisticas').addEventListener(
+            'click',
+            cargarEstadisticas
+        );
+
         $('filtroHistorial').addEventListener(
             'change',
             mostrarHistorialFiltrado
@@ -1138,7 +1498,10 @@
                 panelLogin.classList.add('oculto');
                 panelAdmin.classList.remove('oculto');
 
-                await cargarCompras();
+                await Promise.all([
+                    cargarCompras(),
+                    cargarEstadisticas()
+                ]);
 
             } catch (error) {
                 console.error(
