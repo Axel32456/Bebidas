@@ -349,12 +349,159 @@
             border-top: 1px solid var(--borde);
         }
 
+        /* NAVEGACIÓN LATERAL */
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 1rem;
+            padding: 1rem;
+            background: var(--superficie);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+        }
+
+        .sidebar h2 {
+            color: var(--acento);
+            font-size: 1.2rem;
+            margin: .2rem 0 1rem;
+        }
+
+        .sidebar-nav {
+            display: grid;
+            gap: .6rem;
+        }
+
+        .sidebar-nav button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid var(--borde);
+            color: var(--texto);
+        }
+
+        .sidebar-nav button.activo {
+            background: var(--acento);
+            border-color: var(--acento);
+            color: white;
+        }
+
+        .contenido-admin {
+            min-width: 0;
+        }
+
+        .promociones-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem 1rem; }
+        .promociones-form .campo-completo { grid-column:1 / -1; }
+        .promociones-form label { margin:.2rem 0 .3rem; }
+        .promociones-form input, .promociones-form select, .promociones-form textarea { margin-top:.25rem; }
+        .promo-preview { padding:1.2rem; border-radius:14px; color:#fff; min-height:160px; display:flex; flex-direction:column; justify-content:space-between; margin-top:1rem; box-shadow:0 8px 24px rgba(0,0,0,.2); }
+        .promo-preview .promo-preview-titulo { font-size:1.35rem; font-weight:bold; }
+        .promo-preview .promo-preview-desc { opacity:.9; }
+        .promo-preview .promo-preview-descuento { font-size:2rem; font-weight:bold; }
+        .promo-admin-item { margin-top:1rem; padding:1rem; border:1px solid var(--borde); border-radius:12px; background:rgba(255,255,255,.035); }
+        .promo-admin-item h3 { margin:0 0 .5rem; color:var(--acento2); }
+        .promo-admin-item p { margin:.3rem 0; color:var(--suave); overflow-wrap:anywhere; }
+        .promo-codigos { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.8rem; }
+        .promo-codigo { padding:.4rem .65rem; border:1px solid var(--borde); border-radius:7px; background:var(--fondo); font-family:monospace; }
+        .promo-codigo button { padding:.25rem .45rem; margin-left:.35rem; }
+        @media(max-width:650px){ .promociones-form{grid-template-columns:1fr;} .promociones-form .campo-completo{grid-column:auto;} }
+
+        .mtclub-intro {
+            color: var(--suave);
+            line-height: 1.6;
+        }
+
+        .mtclub-cliente {
+            padding: 1rem;
+            margin-top: 1rem;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+        }
+
+        .mtclub-cliente h3 {
+            margin: 0 0 .6rem;
+            color: var(--acento2);
+        }
+
+        .mtclub-cliente p {
+            margin: .35rem 0;
+            color: var(--suave);
+            overflow-wrap: anywhere;
+        }
+
+        .mtclub-cliente .acciones {
+            margin-top: .8rem;
+        }
+
+        .mtclub-sellos {
+            color: var(--texto) !important;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .mtclub-buscador {
+            margin-top: 1rem;
+        }
+
+        .mtclub-modulos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .mtclub-modulo {
+            padding: 1rem;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            background: rgba(255,255,255,.035);
+        }
+
+        .mtclub-modulo h3 {
+            margin: 0 0 .5rem;
+            color: var(--acento2);
+        }
+
+        .mtclub-modulo p {
+            margin: 0;
+            color: var(--suave);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 760px) {
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .sidebar-nav {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mtclub-modulos {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 500px) {
             .acciones button {
                 width: 100%;
             }
 
             .estadisticas {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-nav {
                 grid-template-columns: 1fr;
             }
         }
@@ -403,7 +550,30 @@
         <!-- PANEL PRINCIPAL -->
         <section id="panelAdmin" class="oculto">
 
-            <div class="panel">
+            <div class="admin-layout">
+
+                <aside class="sidebar">
+                    <h2>Administración</h2>
+
+                    <nav class="sidebar-nav" aria-label="Secciones de administración">
+                        <button type="button" class="activo" id="btnSeccionPedidos">
+                            Pedidos
+                        </button>
+
+                        <button type="button" id="btnSeccionMTClub">
+                            MT Club
+                        </button>
+
+                        <button type="button" id="btnSeccionPromociones">
+                            Tarjetas promocionales
+                        </button>
+                    </nav>
+                </aside>
+
+                <div class="contenido-admin">
+
+                    <section id="seccionPedidos"> 
+                        <div class="panel">
                 <div class="barra">
                     <div>
                         <h2>Administración</h2>
@@ -468,6 +638,16 @@
                     </button>
                 </div>
 
+                <label for="buscadorCompras">
+                    Buscar pedido por código, nombre o teléfono
+                </label>
+
+                <input
+                    type="search"
+                    id="buscadorCompras"
+                    placeholder="Ej: 1234, Pedro o 1127063086"
+                >
+
                 <p class="estado" id="estadoCompras" role="status"></p>
 
                 <div id="listaCompras"></div>
@@ -497,10 +677,138 @@
                     <option value="cancelada">Canceladas</option>
                 </select>
 
+                <label for="buscadorHistorial">
+                    Buscar en el historial por código, nombre o teléfono
+                </label>
+
+                <input
+                    type="search"
+                    id="buscadorHistorial"
+                    placeholder="Ej: 1234, Pedro o 1127063086"
+                >
+
                 <p class="estado" id="estadoHistorial" role="status"></p>
 
                 <div id="listaHistorial"></div>
 
+            </div>
+
+                    </section>
+
+                    <!-- SECCIÓN MT CLUB -->
+                    <section id="seccionMTClub" class="oculto">
+                        <div class="panel">
+                            <div class="barra">
+                                <div>
+                                    <h2>MT Club</h2>
+                                    <p class="estado">Administración de clientes, tarjetas y sellos.</p>
+                                </div>
+                                <button type="button" id="btnActualizarClientes">Actualizar clientes</button>
+                            </div>
+
+                            <p class="mtclub-intro">
+                                Buscá clientes, consultá sus tarjetas, modificá sus sellos y revisá el saldo actualizado.
+                                Cada ajuste manual queda registrado y al alcanzar 10 sellos se genera una recompensa del 10 %.
+                            </p>
+
+                            <label for="buscadorClientesMTClub">Buscar cliente por nombre o teléfono</label>
+                            <input
+                                type="search"
+                                id="buscadorClientesMTClub"
+                                class="mtclub-buscador"
+                                placeholder="Ej: Pedro o 1127063086"
+                            >
+
+                            <p class="estado" id="estadoClientesMTClub" role="status"></p>
+                            <div id="listaClientesMTClub"></div>
+                        </div>
+                    </section>
+
+                    <!-- SECCIÓN TARJETAS PROMOCIONALES -->
+                    <section id="seccionPromociones" class="oculto">
+                        <div class="panel">
+                            <h2>Creador de tarjetas promocionales</h2>
+                            <p class="mtclub-intro">
+                                Creá tarjetas de descuento para promociones, rifas o beneficios.
+                                Podés generar un código compartido, códigos individuales o ambos.
+                            </p>
+
+                            <div class="promociones-form">
+                                <div class="campo-completo">
+                                    <label for="promoTitulo">Nombre de la promoción</label>
+                                    <input id="promoTitulo" type="text" maxlength="100" placeholder="Ej: Descuento de verano">
+                                </div>
+                                <div class="campo-completo">
+                                    <label for="promoDescripcion">Descripción de la tarjeta</label>
+                                    <textarea id="promoDescripcion" maxlength="300" placeholder="Ej: Aprovechá un descuento especial en tu próxima compra."></textarea>
+                                </div>
+                                <div>
+                                    <label for="promoTipoDescuento">Tipo de descuento</label>
+                                    <select id="promoTipoDescuento">
+                                        <option value="porcentaje">Porcentaje (%)</option>
+                                        <option value="monto">Monto fijo ($)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="promoValorDescuento">Valor del descuento</label>
+                                    <input id="promoValorDescuento" type="number" min="1" step="1" value="10">
+                                </div>
+                                <div>
+                                    <label for="promoTipoCodigo">Tipo de códigos</label>
+                                    <select id="promoTipoCodigo">
+                                        <option value="compartido">Un código compartido</option>
+                                        <option value="unico">Códigos únicos</option>
+                                        <option value="combinado">Compartido + únicos</option>
+                                    </select>
+                                </div>
+                                <div id="promoCantidadCodigosCampo">
+                                    <label for="promoCantidadCodigos">Cantidad de códigos únicos</label>
+                                    <input id="promoCantidadCodigos" type="number" min="1" max="200" value="10">
+                                </div>
+                                <div>
+                                    <label for="promoFechaInicio">Válida desde (opcional)</label>
+                                    <input id="promoFechaInicio" type="datetime-local">
+                                </div>
+                                <div>
+                                    <label for="promoFechaFin">Válida hasta (opcional)</label>
+                                    <input id="promoFechaFin" type="datetime-local">
+                                </div>
+                                <div>
+                                    <label for="promoLimiteUsos">Límite total de usos (opcional)</label>
+                                    <input id="promoLimiteUsos" type="number" min="1" step="1" placeholder="Sin límite">
+                                </div>
+                                <div>
+                                    <label for="promoColor">Color de la tarjeta</label>
+                                    <input id="promoColor" type="color" value="#ff4f8b">
+                                </div>
+                            </div>
+
+                            <div class="promo-preview" id="promoPreview">
+                                <div>
+                                    <div class="promo-preview-titulo" id="promoPreviewTitulo">Tu promoción</div>
+                                    <div class="promo-preview-desc" id="promoPreviewDescripcion">Descripción de la tarjeta</div>
+                                </div>
+                                <div class="promo-preview-descuento" id="promoPreviewDescuento">10% OFF</div>
+                                <strong>MT BEBIDAS</strong>
+                            </div>
+
+                            <div class="acciones">
+                                <button type="button" id="btnCrearPromocion">Crear tarjeta promocional</button>
+                            </div>
+                            <p class="estado" id="estadoCrearPromocion" role="status"></p>
+                        </div>
+
+                        <div class="panel">
+                            <div class="barra">
+                                <h2>Tarjetas creadas</h2>
+                                <button type="button" id="btnActualizarPromociones">Actualizar</button>
+                            </div>
+                            <p class="estado" id="estadoPromociones" role="status"></p>
+                            <div id="listaPromociones"></div>
+                        </div>
+                    </section>
+
+                </div>
             </div>
 
         </section>
@@ -541,8 +849,13 @@
         const listaCompras = $('listaCompras');
         const listaHistorial = $('listaHistorial');
 
+        let comprasPendientes = [];
         let comprasHistorial = [];
         let historialCargado = false;
+        let clientesMTClub = [];
+        let clientesMTClubCargados = false;
+        let promocionesCreadas = [];
+        let promocionesCargadas = false;
 
 
         // =====================================
@@ -664,6 +977,7 @@
 
                 panelLogin.classList.add('oculto');
                 panelAdmin.classList.remove('oculto');
+                mostrarSeccionAdmin('pedidos');
 
                 mostrarEstado('estadoLogin', '');
 
@@ -713,8 +1027,20 @@
             listaCompras.replaceChildren();
             listaHistorial.replaceChildren();
 
+            comprasPendientes = [];
             comprasHistorial = [];
             historialCargado = false;
+
+            $('buscadorCompras').value = '';
+            $('buscadorHistorial').value = '';
+            $('filtroHistorial').value = 'todas';
+            clientesMTClub = [];
+            clientesMTClubCargados = false;
+            $('buscadorClientesMTClub').value = '';
+            $('listaClientesMTClub').replaceChildren();
+            promocionesCreadas = [];
+            promocionesCargadas = false;
+            $('listaPromociones').replaceChildren();
 
             $('totalVentas').textContent = '0';
             $('totalIngresos').textContent = '$0';
@@ -750,30 +1076,13 @@
 
                 if (error) throw error;
 
-                if (!data || data.length === 0) {
-                    listaCompras.innerHTML =
-                        '<div class="sin-compras">' +
-                        'No hay compras pendientes.' +
-                        '</div>';
+                comprasPendientes = Array.isArray(data) ? data : [];
 
-                    mostrarEstado(
-                        'estadoCompras',
-                        'Consulta finalizada.',
-                        'ok'
-                    );
-
-                    return;
-                }
-
-                data.forEach(compra => {
-                    listaCompras.appendChild(
-                        crearTarjetaCompra(compra)
-                    );
-                });
+                mostrarComprasFiltradas();
 
                 mostrarEstado(
                     'estadoCompras',
-                    data.length + ' compra(s) pendiente(s).',
+                    comprasPendientes.length + ' compra(s) pendiente(s).',
                     'ok'
                 );
 
@@ -794,6 +1103,50 @@
 
 
         // =====================================
+        // BUSCAR COMPRAS PENDIENTES
+        // =====================================
+
+        function mostrarComprasFiltradas() {
+            const busqueda = $('buscadorCompras').value
+                .trim()
+                .toLowerCase();
+
+            listaCompras.replaceChildren();
+
+            const comprasFiltradas = comprasPendientes.filter(compra => {
+                const codigo = String(compra.codigo_pedido || '').toLowerCase();
+                const cliente = String(compra.cliente || '').toLowerCase();
+                const telefono = String(compra.telefono || '').toLowerCase();
+
+                return codigo.includes(busqueda) ||
+                    cliente.includes(busqueda) ||
+                    telefono.includes(busqueda);
+            });
+
+            if (comprasFiltradas.length === 0) {
+                const mensaje = document.createElement('div');
+                mensaje.className = 'sin-compras';
+
+                if (busqueda) {
+                    mensaje.textContent =
+                        'No se encontraron pedidos que coincidan con la búsqueda.';
+                } else {
+                    mensaje.textContent = 'No hay compras pendientes.';
+                }
+
+                listaCompras.appendChild(mensaje);
+                return;
+            }
+
+            comprasFiltradas.forEach(compra => {
+                listaCompras.appendChild(
+                    crearTarjetaCompra(compra)
+                );
+            });
+        }
+
+
+        // =====================================
         // CREAR TARJETA DE COMPRA PENDIENTE
         // =====================================
 
@@ -803,6 +1156,10 @@
 
             const titulo = document.createElement('h3');
             titulo.textContent = 'Compra pendiente';
+
+            const codigo = document.createElement('p');
+            codigo.textContent = 'Código de pedido: ' +
+                (compra.codigo_pedido || 'No disponible');
 
             const cliente = document.createElement('p');
             cliente.textContent = 'Cliente: ' + (compra.cliente || '');
@@ -907,6 +1264,7 @@
 
             tarjeta.append(
                 titulo,
+                codigo,
                 cliente,
                 telefono,
                 tipo,
@@ -1054,26 +1412,43 @@
 
 
         // =====================================
-        // FILTRAR HISTORIAL
+        // FILTRAR Y BUSCAR EN EL HISTORIAL
         // =====================================
 
         function mostrarHistorialFiltrado() {
             const filtro = $('filtroHistorial').value;
+
+            const busqueda = $('buscadorHistorial').value
+                .trim()
+                .toLowerCase();
 
             listaHistorial.replaceChildren();
 
             let comprasFiltradas = comprasHistorial;
 
             if (filtro !== 'todas') {
-                comprasFiltradas = comprasHistorial.filter(compra => {
+                comprasFiltradas = comprasFiltradas.filter(compra => {
                     return compra.estado === filtro;
+                });
+            }
+
+            if (busqueda) {
+                comprasFiltradas = comprasFiltradas.filter(compra => {
+                    const codigo = String(compra.codigo_pedido || '').toLowerCase();
+                    const cliente = String(compra.cliente || '').toLowerCase();
+                    const telefono = String(compra.telefono || '').toLowerCase();
+
+                    return codigo.includes(busqueda) ||
+                        cliente.includes(busqueda) ||
+                        telefono.includes(busqueda);
                 });
             }
 
             if (comprasFiltradas.length === 0) {
                 const mensaje = document.createElement('div');
                 mensaje.className = 'sin-compras';
-                mensaje.textContent = 'No hay compras para mostrar con este filtro.';
+                mensaje.textContent =
+                    'No hay compras que coincidan con los filtros seleccionados.';
 
                 listaHistorial.appendChild(mensaje);
                 return;
@@ -1101,6 +1476,10 @@
             const estado = document.createElement('span');
             estado.className = 'estado-compra estado-' + compra.estado;
             estado.textContent = formatearEstadoCompra(compra.estado);
+
+            const codigo = document.createElement('p');
+            codigo.textContent = 'Código de pedido: ' +
+                (compra.codigo_pedido || 'No disponible');
 
             const cliente = document.createElement('p');
             cliente.textContent = 'Cliente: ' + (compra.cliente || '');
@@ -1138,6 +1517,7 @@
             tarjeta.append(
                 titulo,
                 estado,
+                codigo,
                 cliente,
                 telefono,
                 tipo,
@@ -1427,8 +1807,503 @@
 
 
         // =====================================
+        // MT CLUB: CLIENTES Y TARJETAS
+        // =====================================
+
+        async function cargarClientesMTClub() {
+            const boton = $('btnActualizarClientes');
+            boton.disabled = true;
+            boton.textContent = 'Actualizando...';
+
+            mostrarEstado(
+                'estadoClientesMTClub',
+                'Cargando clientes y tarjetas...'
+            );
+
+            try {
+                const { data, error } = await supabaseClient.rpc(
+                    'listar_clientes_mtclub'
+                );
+
+                if (error) throw error;
+
+                clientesMTClub = Array.isArray(data) ? data : [];
+                clientesMTClubCargados = true;
+                mostrarClientesMTClub();
+
+                mostrarEstado(
+                    'estadoClientesMTClub',
+                    clientesMTClub.length + ' cliente(s) encontrado(s).',
+                    'ok'
+                );
+            } catch (error) {
+                console.error(error);
+                mostrarEstado(
+                    'estadoClientesMTClub',
+                    error.message || 'No se pudieron cargar los clientes.',
+                    'error'
+                );
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Actualizar clientes';
+            }
+        }
+
+
+        function mostrarClientesMTClub() {
+            const contenedor = $('listaClientesMTClub');
+            const busqueda = $('buscadorClientesMTClub').value
+                .trim()
+                .toLowerCase();
+
+            contenedor.replaceChildren();
+
+            const clientesFiltrados = clientesMTClub.filter(cliente => {
+                const nombre = String(cliente.nombre || '').toLowerCase();
+                const telefono = String(cliente.telefono || '').toLowerCase();
+                return nombre.includes(busqueda) || telefono.includes(busqueda);
+            });
+
+            if (clientesFiltrados.length === 0) {
+                const mensaje = document.createElement('div');
+                mensaje.className = 'sin-compras';
+                mensaje.textContent = busqueda
+                    ? 'No se encontraron clientes con esa búsqueda.'
+                    : 'Todavía no hay clientes registrados.';
+                contenedor.appendChild(mensaje);
+                return;
+            }
+
+            clientesFiltrados.forEach(cliente => {
+                const tarjeta = document.createElement('article');
+                tarjeta.className = 'mtclub-cliente';
+
+                const titulo = document.createElement('h3');
+                titulo.textContent = cliente.nombre;
+                tarjeta.appendChild(titulo);
+
+                const telefono = document.createElement('p');
+                telefono.textContent = 'Teléfono: ' + cliente.telefono;
+                tarjeta.appendChild(telefono);
+
+                const estado = document.createElement('p');
+                estado.textContent = 'Cuenta: ' + (cliente.activo ? 'Activa' : 'Inactiva');
+                tarjeta.appendChild(estado);
+
+                const sellos = document.createElement('p');
+                sellos.className = 'mtclub-sellos';
+                sellos.textContent = 'Sellos disponibles: ' + Number(cliente.cantidad_sellos || 0) + ' de 10';
+                tarjeta.appendChild(sellos);
+
+                const fecha = document.createElement('p');
+                fecha.textContent = 'Registrado: ' + formatearFecha(cliente.fecha_registro);
+                tarjeta.appendChild(fecha);
+
+                const acciones = document.createElement('div');
+                acciones.className = 'acciones';
+
+                const btnAgregar = document.createElement('button');
+                btnAgregar.type = 'button';
+                btnAgregar.textContent = 'Agregar sellos';
+                btnAgregar.disabled = !cliente.activo;
+                btnAgregar.addEventListener('click', () => ajustarSellosMTClub(cliente, 1));
+                acciones.appendChild(btnAgregar);
+
+                const btnDescontar = document.createElement('button');
+                btnDescontar.type = 'button';
+                btnDescontar.className = 'btn-secundario';
+                btnDescontar.textContent = 'Descontar sellos';
+                btnDescontar.disabled = !cliente.activo || Number(cliente.cantidad_sellos || 0) === 0;
+                btnDescontar.addEventListener('click', () => ajustarSellosMTClub(cliente, -1));
+                acciones.appendChild(btnDescontar);
+
+                const btnEstado = document.createElement('button');
+                btnEstado.type = 'button';
+                btnEstado.className = cliente.activo ? 'btn-rechazar' : 'btn-aprobar';
+                btnEstado.textContent = cliente.activo ? 'Desactivar cuenta' : 'Activar cuenta';
+                btnEstado.addEventListener('click', () => cambiarEstadoClienteMTClub(cliente));
+                acciones.appendChild(btnEstado);
+
+                tarjeta.appendChild(acciones);
+                contenedor.appendChild(tarjeta);
+            });
+        }
+
+
+        async function ajustarSellosMTClub(cliente, signo) {
+            const accion = signo > 0 ? 'agregar' : 'descontar';
+            const cantidadTexto = prompt('¿Cuántos sellos querés ' + accion + ' a ' + cliente.nombre + '?');
+
+            if (cantidadTexto === null) return;
+
+            const cantidad = Number(cantidadTexto);
+
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                alert('Ingresá una cantidad entera mayor que cero.');
+                return;
+            }
+
+            const motivo = prompt('Indicá el motivo del ajuste:');
+
+            if (motivo === null) return;
+
+            if (!motivo.trim()) {
+                alert('Tenés que indicar un motivo.');
+                return;
+            }
+
+            const { data, error } = await supabaseClient.rpc(
+                'ajustar_sellos_mtclub',
+                {
+                    p_cliente_id: cliente.id,
+                    p_cantidad: cantidad * signo,
+                    p_motivo: motivo.trim()
+                }
+            );
+
+            if (error) {
+                console.error(error);
+                alert(error.message || 'No se pudieron modificar los sellos.');
+                return;
+            }
+
+            alert(
+                'Ajuste realizado correctamente.\n' +
+                'Sellos actuales: ' + data.sellos_actuales + '\n' +
+                'Recompensas generadas: ' + data.recompensas_generadas
+            );
+
+            await cargarClientesMTClub();
+        }
+
+
+        async function cambiarEstadoClienteMTClub(cliente) {
+            const nuevoEstado = !cliente.activo;
+            const accion = nuevoEstado ? 'activar' : 'desactivar';
+
+            if (!confirm('¿Seguro que querés ' + accion + ' la cuenta de ' + cliente.nombre + '?')) {
+                return;
+            }
+
+            const { error } = await supabaseClient.rpc(
+                'cambiar_estado_cliente_mtclub',
+                {
+                    p_cliente_id: cliente.id,
+                    p_activo: nuevoEstado
+                }
+            );
+
+            if (error) {
+                console.error(error);
+                alert(error.message || 'No se pudo cambiar el estado del cliente.');
+                return;
+            }
+
+            await cargarClientesMTClub();
+        }
+
+
+
+        // =====================================
+        // TARJETAS PROMOCIONALES
+        // =====================================
+
+        function actualizarVistaPreviaPromocion() {
+            const titulo = $('promoTitulo').value.trim() || 'Tu promoción';
+            const descripcion = $('promoDescripcion').value.trim() || 'Descripción de la tarjeta';
+            const tipo = $('promoTipoDescuento').value;
+            const valor = Number($('promoValorDescuento').value) || 0;
+            const color = $('promoColor').value;
+
+            $('promoPreview').style.background = 'linear-gradient(135deg, ' + color + ', #21152f)';
+            $('promoPreviewTitulo').textContent = titulo;
+            $('promoPreviewDescripcion').textContent = descripcion;
+            $('promoPreviewDescuento').textContent = tipo === 'porcentaje'
+                ? valor + '% OFF'
+                : formatearPrecio(valor) + ' OFF';
+
+            const tipoCodigo = $('promoTipoCodigo').value;
+            $('promoCantidadCodigosCampo').classList.toggle('oculto', tipoCodigo === 'compartido');
+        }
+
+        function convertirFechaPromocion(valor) {
+            if (!valor) return null;
+            const fecha = new Date(valor);
+            if (Number.isNaN(fecha.getTime())) return null;
+            return fecha.toISOString();
+        }
+
+        async function crearPromocion() {
+            const boton = $('btnCrearPromocion');
+            const titulo = $('promoTitulo').value.trim();
+            const descripcion = $('promoDescripcion').value.trim();
+            const tipoDescuento = $('promoTipoDescuento').value;
+            const valorDescuento = Number($('promoValorDescuento').value);
+            const tipoCodigo = $('promoTipoCodigo').value;
+            const cantidadCodigos = Number($('promoCantidadCodigos').value);
+            const limiteTexto = $('promoLimiteUsos').value.trim();
+            const limiteUsos = limiteTexto ? Number(limiteTexto) : null;
+            const fechaInicio = convertirFechaPromocion($('promoFechaInicio').value);
+            const fechaFin = convertirFechaPromocion($('promoFechaFin').value);
+
+            if (!titulo) {
+                mostrarEstado('estadoCrearPromocion', 'Ingresá el nombre de la promoción.', 'error');
+                $('promoTitulo').focus();
+                return;
+            }
+            if (!Number.isFinite(valorDescuento) || valorDescuento <= 0) {
+                mostrarEstado('estadoCrearPromocion', 'Ingresá un descuento mayor que cero.', 'error');
+                $('promoValorDescuento').focus();
+                return;
+            }
+            if (tipoDescuento === 'porcentaje' && valorDescuento > 100) {
+                mostrarEstado('estadoCrearPromocion', 'El porcentaje no puede superar el 100%.', 'error');
+                $('promoValorDescuento').focus();
+                return;
+            }
+            if (tipoCodigo !== 'compartido' &&
+                (!Number.isInteger(cantidadCodigos) || cantidadCodigos < 1 || cantidadCodigos > 200)) {
+                mostrarEstado('estadoCrearPromocion', 'La cantidad de códigos únicos debe estar entre 1 y 200.', 'error');
+                $('promoCantidadCodigos').focus();
+                return;
+            }
+            if (limiteUsos !== null && (!Number.isInteger(limiteUsos) || limiteUsos < 1)) {
+                mostrarEstado('estadoCrearPromocion', 'El límite de usos debe ser un entero mayor que cero.', 'error');
+                $('promoLimiteUsos').focus();
+                return;
+            }
+            if ($('promoFechaInicio').value && !fechaInicio) {
+                mostrarEstado('estadoCrearPromocion', 'La fecha de inicio no es válida.', 'error');
+                return;
+            }
+            if ($('promoFechaFin').value && !fechaFin) {
+                mostrarEstado('estadoCrearPromocion', 'La fecha de vencimiento no es válida.', 'error');
+                return;
+            }
+            if (fechaInicio && fechaFin && new Date(fechaFin) <= new Date(fechaInicio)) {
+                mostrarEstado('estadoCrearPromocion', 'La fecha de vencimiento debe ser posterior al inicio.', 'error');
+                return;
+            }
+
+            boton.disabled = true;
+            boton.textContent = 'Creando tarjeta...';
+            mostrarEstado('estadoCrearPromocion', 'Guardando promoción y generando códigos...');
+
+            try {
+                const { error } = await supabaseClient.rpc('crear_promocion_admin', {
+                    p_titulo: titulo,
+                    p_descripcion: descripcion || null,
+                    p_tipo_descuento: tipoDescuento,
+                    p_valor_descuento: valorDescuento,
+                    p_tipo_codigo: tipoCodigo,
+                    p_cantidad_codigos: tipoCodigo === 'compartido' ? 0 : cantidadCodigos,
+                    p_fecha_inicio: fechaInicio,
+                    p_fecha_fin: fechaFin,
+                    p_limite_usos: limiteUsos,
+                    p_color: $('promoColor').value
+                });
+                if (error) throw error;
+
+                mostrarEstado('estadoCrearPromocion', 'Tarjeta creada correctamente. Ya podés compartir sus códigos.', 'ok');
+                $('promoTitulo').value = '';
+                $('promoDescripcion').value = '';
+                $('promoValorDescuento').value = '10';
+                $('promoFechaInicio').value = '';
+                $('promoFechaFin').value = '';
+                $('promoLimiteUsos').value = '';
+                actualizarVistaPreviaPromocion();
+                promocionesCargadas = false;
+                await cargarPromociones();
+            } catch (error) {
+                console.error('Error al crear la promoción:', error);
+                mostrarEstado('estadoCrearPromocion', error.message || 'No se pudo crear la tarjeta promocional.', 'error');
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Crear tarjeta promocional';
+            }
+        }
+
+        async function cargarPromociones() {
+            const boton = $('btnActualizarPromociones');
+            boton.disabled = true;
+            boton.textContent = 'Actualizando...';
+            mostrarEstado('estadoPromociones', 'Cargando tarjetas promocionales...');
+
+            try {
+                const { data, error } = await supabaseClient.rpc('listar_promociones_admin');
+                if (error) throw error;
+                promocionesCreadas = Array.isArray(data) ? data : [];
+                promocionesCargadas = true;
+                mostrarPromociones();
+                mostrarEstado('estadoPromociones', promocionesCreadas.length + ' promoción(es) registrada(s).', 'ok');
+            } catch (error) {
+                console.error('Error al cargar promociones:', error);
+                mostrarEstado('estadoPromociones', error.message || 'No se pudieron cargar las promociones.', 'error');
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Actualizar';
+            }
+        }
+
+        function mostrarPromociones() {
+            const contenedor = $('listaPromociones');
+            contenedor.replaceChildren();
+
+            if (promocionesCreadas.length === 0) {
+                const vacio = document.createElement('div');
+                vacio.className = 'sin-compras';
+                vacio.textContent = 'Todavía no creaste tarjetas promocionales.';
+                contenedor.appendChild(vacio);
+                return;
+            }
+
+            promocionesCreadas.forEach(promocion => {
+                const tarjeta = document.createElement('article');
+                tarjeta.className = 'promo-admin-item';
+
+                const titulo = document.createElement('h3');
+                titulo.textContent = promocion.titulo;
+                tarjeta.appendChild(titulo);
+
+                const beneficio = document.createElement('p');
+                beneficio.textContent = promocion.tipo_descuento === 'porcentaje'
+                    ? Number(promocion.valor_descuento) + '% de descuento'
+                    : formatearPrecio(promocion.valor_descuento) + ' de descuento';
+                tarjeta.appendChild(beneficio);
+
+                const estado = document.createElement('p');
+                estado.textContent = 'Estado: ' + (promocion.activa ? 'Activa' : 'Pausada') +
+                    ' · Usos: ' + Number(promocion.usos || 0) +
+                    (promocion.limite_usos ? ' de ' + promocion.limite_usos : '');
+                tarjeta.appendChild(estado);
+
+                const fechas = document.createElement('p');
+                fechas.textContent = 'Vigencia: ' +
+                    (promocion.fecha_inicio ? formatearFecha(promocion.fecha_inicio) : 'Sin inicio') +
+                    ' — ' +
+                    (promocion.fecha_fin ? formatearFecha(promocion.fecha_fin) : 'Sin vencimiento');
+                tarjeta.appendChild(fechas);
+
+                if (promocion.descripcion) {
+                    const descripcion = document.createElement('p');
+                    descripcion.textContent = promocion.descripcion;
+                    tarjeta.appendChild(descripcion);
+                }
+
+                const codigos = document.createElement('div');
+                codigos.className = 'promo-codigos';
+
+                (promocion.codigos || []).forEach(codigo => {
+                    const bloque = document.createElement('span');
+                    bloque.className = 'promo-codigo';
+                    bloque.appendChild(document.createTextNode(codigo));
+
+                    const copiar = document.createElement('button');
+                    copiar.type = 'button';
+                    copiar.className = 'btn-secundario';
+                    copiar.textContent = 'Copiar';
+                    copiar.addEventListener('click', async () => {
+                        try {
+                            await navigator.clipboard.writeText(codigo);
+                            copiar.textContent = 'Copiado';
+                        } catch (error) {
+                            window.prompt('Copiá este código:', codigo);
+                        }
+                    });
+                    bloque.appendChild(copiar);
+                    codigos.appendChild(bloque);
+                });
+                tarjeta.appendChild(codigos);
+
+                const acciones = document.createElement('div');
+                acciones.className = 'acciones';
+
+                const cambiarEstado = document.createElement('button');
+                cambiarEstado.type = 'button';
+                cambiarEstado.className = promocion.activa ? 'btn-rechazar' : 'btn-aprobar';
+                cambiarEstado.textContent = promocion.activa ? 'Pausar promoción' : 'Activar promoción';
+                cambiarEstado.addEventListener('click', () => cambiarEstadoPromocion(promocion));
+                acciones.appendChild(cambiarEstado);
+                tarjeta.appendChild(acciones);
+                contenedor.appendChild(tarjeta);
+            });
+        }
+
+        async function cambiarEstadoPromocion(promocion) {
+            const nuevoEstado = !promocion.activa;
+            const accion = nuevoEstado ? 'activar' : 'pausar';
+            if (!confirm('¿Querés ' + accion + ' la promoción "' + promocion.titulo + '"?')) return;
+
+            const { error } = await supabaseClient.rpc('cambiar_estado_promocion_admin', {
+                p_promocion_id: promocion.id,
+                p_activa: nuevoEstado
+            });
+
+            if (error) {
+                console.error(error);
+                mostrarEstado('estadoPromociones', error.message || 'No se pudo cambiar el estado.', 'error');
+                return;
+            }
+            await cargarPromociones();
+        }
+
+
+        // =====================================
+        // NAVEGACIÓN DEL PANEL
+        // =====================================
+
+        function mostrarSeccionAdmin(seccion) {
+            const mostrarPedidos = seccion === 'pedidos';
+            const mostrarMTClub = seccion === 'mtclub';
+            const mostrarPromociones = seccion === 'promociones';
+
+            $('seccionPedidos').classList.toggle('oculto', !mostrarPedidos);
+            $('seccionMTClub').classList.toggle('oculto', !mostrarMTClub);
+            $('seccionPromociones').classList.toggle('oculto', !mostrarPromociones);
+
+            $('btnSeccionPedidos').classList.toggle('activo', mostrarPedidos);
+            $('btnSeccionMTClub').classList.toggle('activo', mostrarMTClub);
+            $('btnSeccionPromociones').classList.toggle('activo', mostrarPromociones);
+
+            if (mostrarMTClub && !clientesMTClubCargados) cargarClientesMTClub();
+            if (mostrarPromociones && !promocionesCargadas) cargarPromociones();
+        }
+
+
+        // =====================================
         // EVENTOS
         // =====================================
+
+        $('btnSeccionPedidos').addEventListener('click', () => {
+            mostrarSeccionAdmin('pedidos');
+        });
+
+        $('btnSeccionMTClub').addEventListener('click', () => {
+            mostrarSeccionAdmin('mtclub');
+        });
+
+        $('btnSeccionPromociones').addEventListener('click', () => {
+            mostrarSeccionAdmin('promociones');
+        });
+
+        $('btnCrearPromocion').addEventListener('click', crearPromocion);
+        $('btnActualizarPromociones').addEventListener('click', cargarPromociones);
+
+        ['promoTitulo', 'promoDescripcion', 'promoTipoDescuento',
+         'promoValorDescuento', 'promoTipoCodigo', 'promoColor'].forEach(id => {
+            $(id).addEventListener('input', actualizarVistaPreviaPromocion);
+            $(id).addEventListener('change', actualizarVistaPreviaPromocion);
+        });
+
+        $('btnActualizarClientes').addEventListener(
+            'click',
+            cargarClientesMTClub
+        );
+
+        $('buscadorClientesMTClub').addEventListener(
+            'input',
+            mostrarClientesMTClub
+        );
 
         $('btnLogin').addEventListener(
             'click',
@@ -1466,6 +2341,16 @@
             mostrarHistorialFiltrado
         );
 
+        $('buscadorCompras').addEventListener(
+            'input',
+            mostrarComprasFiltradas
+        );
+
+        $('buscadorHistorial').addEventListener(
+            'input',
+            mostrarHistorialFiltrado
+        );
+
 
         // =====================================
         // RECUPERAR SESIÓN EXISTENTE
@@ -1497,6 +2382,7 @@
 
                 panelLogin.classList.add('oculto');
                 panelAdmin.classList.remove('oculto');
+                mostrarSeccionAdmin('pedidos');
 
                 await Promise.all([
                     cargarCompras(),
@@ -1511,6 +2397,7 @@
             }
         }
 
+        actualizarVistaPreviaPromocion();
         comprobarSesion();
 
     </script>

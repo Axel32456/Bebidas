@@ -118,6 +118,17 @@
         #carritoLista .quitar { background: transparent; border: 1px solid var(--borde); color: var(--suave); border-radius: 6px; cursor: pointer; padding: .2rem .6rem; }
         .vacio { color: var(--suave); }
         .total { font-size: 1.3rem; font-weight: bold; }
+
+        .promo-carrito { margin: 1rem 0; padding: 1rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(255,255,255,.025); }
+        .promo-carrito label { display: block; color: var(--suave); font-size: .9rem; margin-bottom: .35rem; }
+        .promo-fila { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .promo-fila input { flex: 1 1 180px; min-width: 0; padding: .65rem; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--texto); font: inherit; text-transform: uppercase; }
+        .promo-fila button { padding: .65rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+        #estadoCodigoPromocional { min-height: 1.3em; margin: .5rem 0 0; color: var(--suave); font-size: .9rem; }
+        #estadoCodigoPromocional.error { color: var(--acento); }
+        #estadoCodigoPromocional.ok { color: var(--ok); }
+        .promo-resumen { display: flex; justify-content: space-between; gap: 1rem; margin: .35rem 0; color: var(--suave); }
+        .promo-descuento { color: var(--ok); }
         .datos-pedido { display: grid; gap: .75rem; max-width: 520px; margin: 1rem 0; }
         .datos-pedido label { display: block; color: var(--suave); font-size: .9rem; }
         .datos-pedido input, .datos-pedido textarea, .datos-pedido select { width: 100%; margin-top: .25rem; padding: .6rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
@@ -275,7 +286,21 @@
         <div id="carrito">
             <h2>Carrito de compras</h2>
             <ul id="carritoLista"></ul>
-            <p class="total">Total: <span id="totalCarrito">$0</span></p>
+
+            <div class="promo-carrito">
+                <label for="codigoPromocional">Código promocional</label>
+                <div class="promo-fila">
+                    <input type="text" id="codigoPromocional" placeholder="Ingresá el código de tu tarjeta" autocomplete="off">
+                    <button type="button" id="btnAplicarCodigo">Aplicar</button>
+                </div>
+                <p id="estadoCodigoPromocional" role="status"></p>
+            </div>
+
+            <p class="promo-resumen">Subtotal: <span id="subtotalCarrito">$0</span></p>
+            <p class="promo-resumen promo-descuento" id="filaDescuentoPromocional" hidden>
+                Descuento promocional: <span id="descuentoCarrito">-$0</span>
+            </p>
+            <p class="total">Total a pagar: <span id="totalCarrito">$0</span></p>
 
             <div class="datos-pedido">
                 <div>
@@ -464,6 +489,7 @@
         ];
 
         const carrito = [];
+        let codigoPromocionalAplicado = null;
         const $ = id => document.getElementById(id);
         const fmt = n => '$' + n.toLocaleString('es-AR');
 
@@ -938,6 +964,97 @@
             renderCarrito();
         }
 
+        function totalBrutoCarrito() {
+            return carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+        }
+
+        function calcularDescuentoPromocional(subtotal) {
+            if (!codigoPromocionalAplicado) return 0;
+
+            let descuento = 0;
+
+            if (codigoPromocionalAplicado.tipo_descuento === 'porcentaje') {
+                descuento = subtotal * Number(codigoPromocionalAplicado.valor_descuento) / 100;
+            } else {
+                descuento = Number(codigoPromocionalAplicado.valor_descuento);
+            }
+
+            return Math.max(0, Math.min(subtotal, Math.round(descuento)));
+        }
+
+        function mostrarEstadoCodigo(texto, tipo = '') {
+            const elemento = $('estadoCodigoPromocional');
+            elemento.textContent = texto;
+            elemento.className = tipo;
+        }
+
+        async function aplicarCodigoPromocional() {
+            const codigo = $('codigoPromocional').value.trim().toUpperCase();
+
+            if (!codigo) {
+                mostrarEstadoCodigo('Ingresá un código promocional.', 'error');
+                return;
+            }
+
+            if (carrito.length === 0) {
+                mostrarEstadoCodigo('Primero agregá productos al carrito.', 'error');
+                return;
+            }
+
+            const boton = $('btnAplicarCodigo');
+            boton.disabled = true;
+            boton.textContent = 'Verificando...';
+
+            try {
+                const { data, error } = await supabaseClient.rpc(
+                    'validar_codigo_promocional',
+                    {
+                        p_codigo: codigo,
+                        p_importe: totalBrutoCarrito()
+                    }
+                );
+
+                if (error) throw error;
+
+                if (!data || !data.valido) {
+                    throw new Error(data && data.mensaje
+                        ? data.mensaje
+                        : 'El código no es válido.');
+                }
+
+                codigoPromocionalAplicado = {
+                    codigo: data.codigo,
+                    titulo: data.titulo,
+                    tipo_descuento: data.tipo_descuento,
+                    valor_descuento: Number(data.valor_descuento)
+                };
+
+                $('codigoPromocional').value = data.codigo;
+                renderCarrito();
+                mostrarEstadoCodigo(
+                    '¡Código aplicado! ' + data.titulo,
+                    'ok'
+                );
+                boton.textContent = 'Quitar';
+            } catch (error) {
+                console.error('Error al validar el código promocional:', error);
+                codigoPromocionalAplicado = null;
+                renderCarrito();
+                mostrarEstadoCodigo(error.message || 'No se pudo validar el código.', 'error');
+                boton.textContent = 'Aplicar';
+            } finally {
+                boton.disabled = false;
+            }
+        }
+
+        function quitarCodigoPromocional() {
+            codigoPromocionalAplicado = null;
+            $('codigoPromocional').value = '';
+            $('btnAplicarCodigo').textContent = 'Aplicar';
+            mostrarEstadoCodigo('Código promocional quitado.');
+            renderCarrito();
+        }
+
         function renderCarrito() {
             const lista = $('carritoLista');
             lista.innerHTML = '';
@@ -996,10 +1113,22 @@
                 lista.appendChild(li);
             });
 
-            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+            const subtotal = totalBrutoCarrito();
+            const descuento = calcularDescuentoPromocional(subtotal);
+            const total = subtotal - descuento;
             const unidades = carrito.reduce((t, x) => t + x.cant, 0);
 
+            $('subtotalCarrito').textContent = fmt(subtotal);
+            $('descuentoCarrito').textContent = '-' + fmt(descuento);
+            $('filaDescuentoPromocional').hidden = descuento <= 0;
             $('totalCarrito').textContent = fmt(total);
+
+            if (codigoPromocionalAplicado) {
+                $('btnAplicarCodigo').textContent = 'Quitar';
+            } else {
+                $('btnAplicarCodigo').textContent = 'Aplicar';
+            }
+
             $('contadorCarrito').textContent = unidades;
         }
 
@@ -1024,8 +1153,7 @@
             el.className = esError ? 'error' : '';
         }
 
-        function armarMensaje(codigo, nombre, telefono, direccion, nota, medioPago) {
-            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+        function armarMensaje(codigo, nombre, telefono, direccion, nota, medioPago, subtotal, descuento, totalFinal) {
 
             const lineas = carrito.map(x =>
                 '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant)
@@ -1042,7 +1170,11 @@
                 'Entrega: ' + direccion + '\n' +
                 'Medio de pago: ' + textoMedioPago + '\n\n' +
                 '*Pedido:*\n' + lineas.join('\n') + '\n\n' +
-                '*Total: ' + fmt(total) + '*';
+                'Subtotal: ' + fmt(subtotal) + '\n' +
+                (descuento > 0
+                    ? 'Código promocional: ' + codigoPromocionalAplicado.codigo + '\nDescuento: -' + fmt(descuento) + '\n'
+                    : '') +
+                '*Total a pagar: ' + fmt(totalFinal) + '*';
 
             if (nota) msg += '\n\nAclaraciones: ' + nota;
 
@@ -1094,7 +1226,12 @@
                 subtotal: item.precio * item.cant
             }));
 
-            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+            const total = totalBrutoCarrito();
+            const descuentoPromocional = calcularDescuentoPromocional(total);
+            const totalFinal = total - descuentoPromocional;
+            const codigoAplicado = codigoPromocionalAplicado
+                ? codigoPromocionalAplicado.codigo
+                : null;
 
             const contieneCombo = carrito.some(item =>
                 /^\d+\s+combos?:/i.test(item.nombre)
@@ -1108,14 +1245,18 @@
                 telefono,
                 direccion,
                 nota,
-                medioPago
+                medioPago,
+                codigoAplicado
             ]);
 
             if (!envioActual || envioActual.firma !== firma) {
                 envioActual = {
                     firma,
                     codigo: null,
-                    compraId: null
+                    compraId: null,
+                    descuento: descuentoPromocional,
+                    totalFinal,
+                    subtotal: total
                 };
             }
 
@@ -1134,15 +1275,16 @@
                 // Si el pedido todavía no fue registrado, lo guardamos.
                 // Si ya se registró, reutilizamos el mismo ID.
                 if (!envioActual.compraId) {
-                    const { data, error } = await supabaseClient.rpc('registrar_pedido', {
+                    const { data, error } = await supabaseClient.rpc('registrar_pedido_con_promocion', {
                         p_nombre: nombre,
                         p_telefono: telefono,
                         p_direccion: direccion,
                         p_aclaraciones: nota,
                         p_detalle: detalle,
-                        p_importe: total,
+                        p_importe_original: total,
                         p_tipo_compra: tipoCompra,
-                        p_medio_pago: medioPago
+                        p_medio_pago: medioPago,
+                        p_codigo_promocional: codigoAplicado
                     });
 
                     if (error) throw error;
@@ -1153,6 +1295,9 @@
 
                     envioActual.compraId = data.id;
                     envioActual.codigo = data.codigo;
+                    envioActual.descuento = Number(data.descuento || 0);
+                    envioActual.totalFinal = Number(data.total || total);
+                    envioActual.subtotal = total;
                 }
 
                 const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
@@ -1163,7 +1308,10 @@
                     telefono,
                     direccion,
                     nota,
-                    medioPago
+                    medioPago,
+                    envioActual.subtotal,
+                    envioActual.descuento,
+                    envioActual.totalFinal
                 );
 
                 const url = 'https://wa.me/' + numero + '?text=' +
@@ -1205,8 +1353,39 @@
         $('btnVaciar').addEventListener('click', () => {
             carrito.length = 0;
             envioActual = null;
+            codigoPromocionalAplicado = null;
+            $('codigoPromocional').value = '';
+            $('btnAplicarCodigo').textContent = 'Aplicar';
+            mostrarEstadoCodigo('');
             renderCarrito();
             avisoPedido('', false);
+        });
+
+        $('btnAplicarCodigo').addEventListener('click', () => {
+            if (codigoPromocionalAplicado) {
+                quitarCodigoPromocional();
+            } else {
+                aplicarCodigoPromocional();
+            }
+        });
+
+        $('codigoPromocional').addEventListener('input', () => {
+            if (codigoPromocionalAplicado &&
+                $('codigoPromocional').value.trim().toUpperCase() !== codigoPromocionalAplicado.codigo) {
+                codigoPromocionalAplicado = null;
+                $('btnAplicarCodigo').textContent = 'Aplicar';
+                mostrarEstadoCodigo('El código cambió. Volvé a aplicarlo para validarlo.');
+                renderCarrito();
+            }
+        });
+
+        $('codigoPromocional').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (!codigoPromocionalAplicado) {
+                    aplicarCodigoPromocional();
+                }
+            }
         });
 
         renderCarrito();
