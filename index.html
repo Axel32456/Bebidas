@@ -326,6 +326,11 @@
                     </select>
                 </div>
 
+                <div id="contenedorEmailComprador">
+                    <label for="emailComprador">Tu correo electrónico</label>
+                    <input type="email" id="emailComprador" autocomplete="email" placeholder="Ej. correo@gmail.com" required>
+                </div>
+
                 <div>
                     <label for="clienteNota">Aclaraciones (opcional)</label>
                     <textarea id="clienteNota" rows="2"></textarea>
@@ -1181,6 +1186,22 @@
             return msg;
         }
 
+        function actualizarCampoEmail() {
+            const requiereEmail = $('medioPago').value === 'mercado_pago';
+            $('contenedorEmailComprador').hidden = !requiereEmail;
+            $('emailComprador').required = requiereEmail;
+            $('btnWhatsapp').textContent = requiereEmail
+                ? 'Pagar con Mercado Pago'
+                : 'Enviar pedido por WhatsApp';
+
+            if (!requiereEmail) {
+                $('emailComprador').value = '';
+            }
+        }
+
+        $('medioPago').addEventListener('change', actualizarCampoEmail);
+        actualizarCampoEmail();
+
         $('btnWhatsapp').addEventListener('click', async () => {
             if (enviandoPedido) return;
 
@@ -1194,6 +1215,7 @@
             const direccion = $('clienteDireccion').value.trim();
             const nota = $('clienteNota').value.trim();
             const medioPago = $('medioPago').value;
+            const emailComprador = $('emailComprador').value.trim();
 
             if (!nombre) {
                 avisoPedido('Escribí tu nombre.', true);
@@ -1216,6 +1238,12 @@
             if (!['mercado_pago', 'transferencia'].includes(medioPago)) {
                 avisoPedido('Seleccioná un medio de pago válido.', true);
                 $('medioPago').focus();
+                return;
+            }
+
+            if (medioPago === 'mercado_pago' && !/^\S+@\S+\.\S+$/.test(emailComprador)) {
+                avisoPedido('Ingresá un correo electrónico válido para Mercado Pago.', true);
+                $('emailComprador').focus();
                 return;
             }
 
@@ -1246,6 +1274,7 @@
                 direccion,
                 nota,
                 medioPago,
+                emailComprador,
                 codigoAplicado
             ]);
 
@@ -1265,12 +1294,16 @@
 
             enviandoPedido = true;
             boton.disabled = true;
-            boton.textContent = 'Registrando pedido...';
+            boton.textContent = medioPago === 'mercado_pago'
+                ? 'Registrando pedido...'
+                : 'Registrando pedido...';
 
             try {
-                // Abrimos una pestaña vacía durante el clic del usuario.
-                // Así evitamos que el navegador bloquee WhatsApp después del RPC.
-                ventanaWhatsApp = window.open('about:blank', '_blank');
+                // WhatsApp solo se abre para pedidos con pago en efectivo.
+                // Mercado Pago redirige esta misma pestaña al checkout.
+                if (medioPago === 'transferencia') {
+                    ventanaWhatsApp = window.open('about:blank', '_blank');
+                }
 
                 // Si el pedido todavía no fue registrado, lo guardamos.
                 // Si ya se registró, reutilizamos el mismo ID.
@@ -1284,7 +1317,8 @@
                         p_importe_original: total,
                         p_tipo_compra: tipoCompra,
                         p_medio_pago: medioPago,
-                        p_codigo_promocional: codigoAplicado
+                        p_codigo_promocional: codigoAplicado,
+                        p_email_comprador: emailComprador || null
                     });
 
                     if (error) throw error;
@@ -1298,6 +1332,38 @@
                     envioActual.descuento = Number(data.descuento || 0);
                     envioActual.totalFinal = Number(data.total || total);
                     envioActual.subtotal = total;
+                }
+
+                if (medioPago === 'mercado_pago') {
+                    boton.textContent = 'Generando enlace de pago...';
+
+                    const { data: pago, error: errorPago } =
+                        await supabaseClient.functions.invoke(
+                            'crear-pago-mercadopago',
+                            {
+                                body: {
+                                    compra_id: envioActual.compraId
+                                }
+                            }
+                        );
+
+                    if (errorPago) throw errorPago;
+
+                    if (!pago || !pago.correcto || !pago.checkout_url) {
+                        throw new Error(
+                            pago && pago.error
+                                ? pago.error
+                                : 'Mercado Pago no devolvió un enlace de pago válido.'
+                        );
+                    }
+
+                    avisoPedido(
+                        'Pedido ' + envioActual.codigo + ' registrado. Redirigiendo a Mercado Pago...',
+                        false
+                    );
+
+                    window.location.href = pago.checkout_url;
+                    return;
                 }
 
                 const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
@@ -1346,7 +1412,9 @@
             } finally {
                 enviandoPedido = false;
                 boton.disabled = false;
-                boton.textContent = 'Enviar pedido por WhatsApp';
+                boton.textContent = $('medioPago').value === 'mercado_pago'
+                    ? 'Pagar con Mercado Pago'
+                    : 'Enviar pedido por WhatsApp';
             }
         });
 
